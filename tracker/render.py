@@ -12,7 +12,7 @@ from tracker.ordering import ORDERS, ranks
 
 SITE_FILES = pathlib.Path(__file__).parent / "site"
 TITLE = "Blind Gaming Mod Tracker"
-FORUM_TOPIC = "https://forum.audiogames.net/topic/%d/"
+MESSAGE_LIMIT = 120
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
 BUTTON_LABELS = {
@@ -47,10 +47,15 @@ def join_words(items):
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def forum_links(topics):
-    if len(topics) == 1:
-        return ['<a href="%s">Forum topic</a>.' % e(FORUM_TOPIC % topics[0])]
-    return ['<a href="%s">Forum topic %d</a>.' % (e(FORUM_TOPIC % t), position) for position, t in enumerate(topics, start=1)]
+def short_message(message):
+    """A commit message's first line, cut at a word near MESSAGE_LIMIT characters, without a closing full stop."""
+    text = " ".join(message.split()).rstrip(".")
+    if len(text) > MESSAGE_LIMIT:
+        cut = text[:MESSAGE_LIMIT - 1]
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        text = cut.rstrip(" ,;:.") + "…"
+    return text
 
 
 def mod_facts(view):
@@ -60,6 +65,8 @@ def mod_facts(view):
         parts.append("Last commit %s." % time_tag(view.last_commit))
     else:
         parts.append("Last commit not determined.")
+    if view.last_commit and view.commit_message and short_message(view.commit_message):
+        parts.append("Last commit message: %s." % e(short_message(view.commit_message)))
     if view.release_tag or view.release_date:
         release = "Last release"
         if view.release_tag:
@@ -76,8 +83,6 @@ def mod_facts(view):
         parts.append("Keys list is inside the mod.")
     else:
         parts.append("Keys list found." if view.keys_found else "Keys list not found in the README or docs.")
-    if view.mentions:
-        parts.append("README mentions %s." % join_words(e(m) for m in view.mentions))
     if view.is_fork:
         parts.append("Fork of %s." % e(view.fork_of) if view.fork_of else "Fork.")
     if view.archived:
@@ -86,8 +91,6 @@ def mod_facts(view):
         parts.append("Repository not found since %s." % e(full_date(view.missing_since)))
     if view.stale_since:
         parts.append("Facts last confirmed on %s." % e(full_date(view.stale_since)))
-    if view.forum:
-        parts.extend(forum_links(view.forum))
     if view.docs_link:
         parts.append('<a href="%s">Guide</a>.' % e(view.docs_link))
     if view.note:

@@ -21,18 +21,17 @@ class View:
     games: tuple[str, ...]
     url: str
     last_commit: str | None
+    commit_message: str | None
     release_tag: str | None
     release_date: str | None
     prerelease: bool
     install_found: bool
     keys_found: bool
     keys_in_mod: bool
-    mentions: list[str]
     is_fork: bool
     fork_of: str | None
     archived: bool
     note: str | None
-    forum: tuple[int, ...]
     docs_link: str | None
     stale_since: str | None
     missing_since: str | None
@@ -97,18 +96,17 @@ def build_views(entries, records, today):
             games=entry.games,
             url="https://github.com/" + current,
             last_commit=facts.get("last_commit"),
+            commit_message=facts.get("last_commit_message"),
             release_tag=facts.get("release_tag"),
             release_date=facts.get("release_date"),
             prerelease=bool(facts.get("release_prerelease")),
             install_found=bool((docs.get("install") or {}).get("found")),
             keys_found=bool(entry.keys) or bool((docs.get("keys") or {}).get("found")),
             keys_in_mod=bool(entry.keys),
-            mentions=list(facts.get("mentions") or []),
             is_fork=bool(facts.get("is_fork")),
             fork_of=facts.get("parent"),
             archived=bool(facts.get("is_archived")),
             note=entry.note,
-            forum=entry.forum,
             docs_link=entry.docs,
             stale_since=record["last_confirmed"] if is_stale(record, today) else None,
             missing_since=record["missing_since"] if shows_missing(record, today) else None,

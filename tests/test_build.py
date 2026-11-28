@@ -71,11 +71,16 @@ class Build(unittest.TestCase):
         self.assertFalse(self.out2.exists())
         self.assertEqual(self.data_path.read_bytes(), before)
 
-    def test_docs_and_mentions_reach_the_page(self):
+    def test_docs_reach_the_page_but_not_mentions_or_forum_links(self):
+        self.list_path.write_text(LIST.replace('games = ["First Game"]', 'games = ["First Game"]\nforum = [5]'), encoding="utf-8")
         self.build()
         page = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn("Install steps found.", page)
-        self.assertIn("README mentions NVDA.", page)
+        self.assertIn("Last commit message: Fix menus.", page)
+        self.assertNotIn("README mentions", page)
+        self.assertNotIn("forum.audiogames.net", page)
+        stored = json.loads(self.data_path.read_text(encoding="utf-8"))
+        self.assertEqual(stored["mods"]["a/one"]["facts"]["mentions"], ["NVDA"])
 
     def test_docs_link_counts_as_found(self):
         self.list_path.write_text(LIST.replace('games = ["First Game"]', 'games = ["First Game"]\ndocs = "https://x.org/guide"'), encoding="utf-8")

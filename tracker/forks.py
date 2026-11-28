@@ -8,12 +8,14 @@ fork's branch is ahead are the fork's own.
 
 import dataclasses
 import json
+import re
 import urllib.parse
 
 from tracker.github import LookupFailed, NotFound
 
 RECENT = 10
-COMMIT = "target { ... on Commit { committedDate } }"
+COMMIT = "target { ... on Commit { committedDate messageHeadline messageBody } }"
+PULL_REQUEST_MERGE = re.compile(r"^Merge pull request #\d+ from ")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -21,6 +23,7 @@ class Candidate:
     name: str
     own_commits: int
     tip_date: str
+    message: str | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -29,6 +32,7 @@ class ForkWork:
     own_commits: int
     newest_own_commit: str
     parent_last_commit: str | None
+    newest_own_message: str | None = None
 
 
 def pick_branch(candidates):
@@ -50,6 +54,22 @@ def split(name_with_owner):
 
 def tip(ref):
     return ((ref or {}).get("target") or {}).get("committedDate")
+
+
+def readable_message(target):
+    """A commit's first line. For a pull request merge, the pull request's title, which GitHub puts in the body."""
+    if not target:
+        return None
+    first = target.get("messageHeadline")
+    if first and PULL_REQUEST_MERGE.match(first):
+        body = (target.get("messageBody") or "").strip()
+        if body:
+            return body.splitlines()[0].strip()
+    return first
+
+
+def headline(ref):
+    return readable_message((ref or {}).get("target"))
 
 
 def own_work(gh, fork, parent, named_branch):
@@ -79,14 +99,14 @@ def own_work(gh, fork, parent, named_branch):
     tips = {}
     if named_branch:
         if fork_node.get("named"):
-            tips[named_branch] = tip(fork_node["named"])
+            tips[named_branch] = (tip(fork_node["named"]), headline(fork_node["named"]))
     else:
         found = [fork_node.get("defaultBranchRef")]
         for group in ("recent", "access", "a11y"):
             found.extend((fork_node.get(group) or {}).get("nodes") or [])
         for ref in found:
             if ref and ref.get("name") and ref["name"] not in tips:
-                tips[ref["name"]] = tip(ref)
+                tips[ref["name"]] = (tip(ref), headline(ref))
     if not tips:
         return None
 
@@ -109,10 +129,11 @@ def own_work(gh, fork, parent, named_branch):
             ahead = gh.rest(path).get("ahead_by", 0)
         except NotFound:
             continue
-        if tips[branch]:
-            candidates.append(Candidate(branch, ahead, tips[branch]))
+        date, message = tips[branch]
+        if date:
+            candidates.append(Candidate(branch, ahead, date, message))
 
     picked = pick_branch(candidates)
     if picked is None:
         return None
-    return ForkWork(picked.name, picked.own_commits, picked.tip_date, parent_last_commit)
+    return ForkWork(picked.name, picked.own_commits, picked.tip_date, parent_last_commit, picked.message)

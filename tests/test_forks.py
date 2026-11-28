@@ -1,7 +1,7 @@
 import unittest
 
 from tests.fakes import ScriptedGitHub, branches, parent_refs
-from tracker.forks import Candidate, own_work, pick_branch
+from tracker.forks import Candidate, own_work, pick_branch, readable_message
 
 
 class PickBranch(unittest.TestCase):
@@ -18,6 +18,22 @@ class PickBranch(unittest.TestCase):
         self.assertIsNone(pick_branch([]))
 
 
+class ReadableMessage(unittest.TestCase):
+    def test_plain_headline(self):
+        self.assertEqual(readable_message({"messageHeadline": "Fix menus", "messageBody": "Details"}), "Fix menus")
+
+    def test_pull_request_merge_uses_its_title(self):
+        target = {"messageHeadline": "Merge pull request #372 from someone/fix/loop", "messageBody": "Fix the bridge route loop\n\nMore words"}
+        self.assertEqual(readable_message(target), "Fix the bridge route loop")
+
+    def test_merge_with_no_body_keeps_the_headline(self):
+        target = {"messageHeadline": "Merge pull request #3 from a/b", "messageBody": ""}
+        self.assertEqual(readable_message(target), "Merge pull request #3 from a/b")
+
+    def test_no_target(self):
+        self.assertIsNone(readable_message(None))
+
+
 class OwnWork(unittest.TestCase):
     def test_same_named_branch_is_compared_with_the_parents(self):
         # the fork's branch "1.14" also exists in the parent, so it is compared with the parent's "1.14"
@@ -30,6 +46,7 @@ class OwnWork(unittest.TestCase):
         work = own_work(fake, "hasajaza/wesnoth", "wesnoth/wesnoth", None)
         self.assertEqual((work.branch, work.own_commits, work.newest_own_commit[:10]), ("wesnoth-access", 733, "2026-11-26"))
         self.assertEqual(work.parent_last_commit, "2026-11-25T00:00:00Z")
+        self.assertEqual(work.newest_own_message, "msg wesnoth-access")
         self.assertEqual(len(fake.rest_calls), 3)
 
     def test_named_branch_is_the_only_candidate(self):

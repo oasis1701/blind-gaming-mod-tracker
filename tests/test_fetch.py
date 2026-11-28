@@ -8,7 +8,7 @@ from tracker.forks import ForkWork, own_work
 NODE = {
     "nameWithOwner": "Example-Owner/Example-Mod", "description": "A mod",
     "isFork": False, "isArchived": False, "parent": None,
-    "defaultBranchRef": {"name": "main", "target": {"committedDate": "2026-11-24T10:00:00Z"}},
+    "defaultBranchRef": {"name": "main", "target": {"committedDate": "2026-11-24T10:00:00Z", "messageHeadline": "Fix menus"}},
     "latestRelease": {"tagName": "v1.2", "publishedAt": "2026-11-10T09:00:00Z"},
     "releases": {"totalCount": 3, "nodes": [{"tagName": "v1.3-beta", "publishedAt": "2026-11-20T09:00:00Z", "isPrerelease": True}]},
     "root": {"entries": [{"name": "readme.txt", "type": "blob"}, {"name": "README.md", "type": "blob"},
@@ -32,6 +32,12 @@ def fetch_one(reply, branch=None, fork_work=None):
     return out["example-owner/example-mod"]
 
 
+def fake_query(reply):
+    fake = FakeGitHub({"example-owner/example-mod": reply})
+    fetch_all(fake, [entry("example-owner/example-mod")])
+    return fake.queries[0]
+
+
 class Fetch(unittest.TestCase):
     def test_ok_facts(self):
         outcome = fetch_one(node())
@@ -41,6 +47,8 @@ class Fetch(unittest.TestCase):
         self.assertEqual(facts.description, "A mod")
         self.assertEqual((facts.is_fork, facts.parent, facts.is_archived, facts.own_commits), (False, None, False, None))
         self.assertEqual((facts.last_commit, facts.commit_branch), ("2026-11-24T10:00:00Z", "main"))
+        self.assertEqual(facts.last_commit_message, "Fix menus")
+        self.assertIn("messageHeadline", fake_query(node()))
         self.assertEqual(facts.top_level, ["readme.txt", "README.md", "docs", "src"])
         self.assertEqual(facts.readme, "# Example\n## Installation\n")
         self.assertEqual(facts.docs_files, ["docs/keys.md", "docs/guide.md"])
@@ -50,6 +58,11 @@ class Fetch(unittest.TestCase):
         fake = FakeGitHub({"example-owner/example-mod": node()})
         fetch_all(fake, [entry("example-owner/example-mod")])
         self.assertTrue(any('readme: object(expression: "HEAD:README.md")' in q for q in fake.queries))
+
+    def test_merge_commit_shows_the_pull_request_title(self):
+        target = {"committedDate": "2026-11-24T10:00:00Z", "messageHeadline": "Merge pull request #9 from a/b", "messageBody": "Add the map\n"}
+        facts = fetch_one(node(defaultBranchRef={"name": "main", "target": target})).facts
+        self.assertEqual(facts.last_commit_message, "Add the map")
 
     def test_null_description_is_empty_text(self):
         self.assertEqual(fetch_one(node(description=None)).facts.description, "")
@@ -68,8 +81,8 @@ class Fetch(unittest.TestCase):
         self.assertEqual((facts.release_tag, facts.release_date, facts.release_count), (None, None, 0))
 
     def test_named_branch_replaces_default(self):
-        facts = fetch_one(node(named={"target": {"committedDate": "2026-11-26T08:00:00Z"}}), branch="dev").facts
-        self.assertEqual((facts.last_commit, facts.commit_branch), ("2026-11-26T08:00:00Z", "dev"))
+        facts = fetch_one(node(named={"target": {"committedDate": "2026-11-26T08:00:00Z", "messageHeadline": "Dev work"}}), branch="dev").facts
+        self.assertEqual((facts.last_commit, facts.commit_branch, facts.last_commit_message), ("2026-11-26T08:00:00Z", "dev", "Dev work"))
 
     def test_named_branch_is_used_for_files(self):
         fake = FakeGitHub({"example-owner/example-mod": node(named={"target": {"committedDate": "2026-11-26T08:00:00Z"}})})
@@ -104,14 +117,16 @@ class Fetch(unittest.TestCase):
         self.assertEqual(out, {})
 
     def test_fork_uses_fork_work(self):
-        work = ForkWork(branch="accessibility", own_commits=54, newest_own_commit="2026-10-30T00:00:00Z", parent_last_commit="2026-11-25T00:00:00Z")
+        work = ForkWork(branch="accessibility", own_commits=54, newest_own_commit="2026-10-30T00:00:00Z", parent_last_commit="2026-11-25T00:00:00Z",
+                        newest_own_message="Own work")
         facts = fetch_one(node(isFork=True, parent={"nameWithOwner": "p/q"}), fork_work=lambda gh, fork, parent, named: work).facts
         self.assertEqual((facts.parent, facts.last_commit, facts.commit_branch, facts.own_commits), ("p/q", "2026-10-30T00:00:00Z", "accessibility", 54))
         self.assertEqual(facts.parent_last_commit, "2026-11-25T00:00:00Z")
+        self.assertEqual(facts.last_commit_message, "Own work")
 
     def test_fork_with_no_own_commits(self):
         facts = fetch_one(node(isFork=True, parent={"nameWithOwner": "p/q"}), fork_work=lambda *a: None).facts
-        self.assertEqual((facts.last_commit, facts.own_commits), (None, 0))
+        self.assertEqual((facts.last_commit, facts.own_commits, facts.last_commit_message), (None, 0, None))
 
     def test_fork_lookup_that_fails_is_a_failed_outcome(self):
         from tracker.github import LookupFailed

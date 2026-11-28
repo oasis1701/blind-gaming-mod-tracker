@@ -51,7 +51,7 @@ def facts(name="a/b", **changes):
     """A stored facts dict with plain defaults."""
     result = {
         "name_with_owner": name, "description": "", "is_fork": False, "parent": None, "is_archived": False,
-        "last_commit": "2026-11-24T10:00:00Z", "commit_branch": "main", "own_commits": None, "parent_last_commit": None,
+        "last_commit": "2026-11-24T10:00:00Z", "last_commit_message": None, "commit_branch": "main", "own_commits": None, "parent_last_commit": None,
         "release_tag": None, "release_date": None, "release_prerelease": False, "release_count": 0,
         "top_level": [], "docs_files": [],
         "docs": {"install": {"found": False, "source": ""}, "keys": {"found": False, "source": ""}},
@@ -76,8 +76,8 @@ def view(key, **fields):
         "key": key, "name": name or key, "author": owner if name else key, "games": ("Example Game",),
         "url": "https://github.com/" + key, "last_commit": "2026-11-24T10:00:00Z",
         "release_tag": None, "release_date": None, "prerelease": False,
-        "install_found": False, "keys_found": False, "keys_in_mod": False, "mentions": [],
-        "is_fork": False, "fork_of": None, "archived": False, "note": None, "forum": (), "docs_link": None,
+        "install_found": False, "keys_found": False, "keys_in_mod": False, "commit_message": None,
+        "is_fork": False, "fork_of": None, "archived": False, "note": None, "docs_link": None,
         "stale_since": None, "missing_since": None,
     }
     values.update(fields)
@@ -109,7 +109,7 @@ def _stamp(day):
 
 
 def _ref(name, day):
-    return {"name": name, "target": {"committedDate": _stamp(day)}}
+    return {"name": name, "target": {"committedDate": _stamp(day), "messageHeadline": "msg " + name}}
 
 
 def branches(default, recent, named=None, access=(), a11y=(), parent_default="master", parent_date="2026-11-25"):

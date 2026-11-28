@@ -390,6 +390,9 @@ The owner tested the live page with NVDA on 28 November 2026. These changes foll
 
 - Facts as a list. Under each mod's heading the facts are a list with one item per fact, in place of one paragraph. The owner found the single paragraph hard to read. The items keep the order and wording given under "The main page".
 - Keys list inside the mod. A `repo` entry can carry `keys = "in the mod"` for a mod whose keys list is inside the mod itself, as with the owner's MSFS Blind Assist. The page then says "Keys list is inside the mod", and the documentation sort counts the keys list as found. The about page says that the check cannot see a guide inside a mod.
+- No forum links. The pages show no AudioGames.net forum topic links. The `forum` numbers stay in `mods.toml` for the owner's own use.
+- No screen reader mentions. The page no longer says which screen readers a README mentions. The data file still records them.
+- Last commit message. Under the last commit date, the page shows the first line of that commit's message, cut near 120 characters. For a pull request merge it shows the pull request's title, which GitHub stores on the next line of the message. For a fork it is the message of the newest commit of the fork's own.
 
 ## Left to the builder
 

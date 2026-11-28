@@ -1,4 +1,5 @@
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -14,15 +15,22 @@ class Facts(unittest.TestCase):
         self.assertEqual(full_date("2026-11-20"), "20 November 2026")
 
     def test_facts_sentence_for_a_full_entry(self):
-        v = view("o/r", games=("Example Game",), last_commit="2026-11-24T10:00:00Z", release_tag="1.2", release_date="2026-11-10T09:00:00Z",
-                 install_found=True, keys_found=False, mentions=["NVDA", "JAWS"], is_fork=True, fork_of="other-owner/other-repo",
-                 forum=(12345,), docs_link="https://example.org/guide")
+        v = view("o/r", games=("Example Game",), last_commit="2026-11-24T10:00:00Z", commit_message="Add the map reader",
+                 release_tag="1.2", release_date="2026-11-10T09:00:00Z",
+                 install_found=True, keys_found=False, is_fork=True, fork_of="other-owner/other-repo",
+                 docs_link="https://example.org/guide")
         self.assertEqual(text_of(mod_facts(v)),
-            "For Example Game. Last commit 24 November 2026. Last release 1.2, 10 November 2026. Install steps found. "
-            "Keys list not found in the README or docs. README mentions NVDA and JAWS. Fork of other-owner/other-repo. Forum topic. Guide.")
+            "For Example Game. Last commit 24 November 2026. Last commit message: Add the map reader. "
+            "Last release 1.2, 10 November 2026. Install steps found. "
+            "Keys list not found in the README or docs. Fork of other-owner/other-repo. Guide.")
         self.assertIn('<time datetime="2026-11-24T10:00:00Z">24 November 2026</time>', mod_facts(v))
-        self.assertIn('href="https://forum.audiogames.net/topic/12345/"', mod_facts(v))
         self.assertIn('href="https://example.org/guide"', mod_facts(v))
+
+    def test_long_commit_message_is_shortened(self):
+        items = [text_of(item) for item in re.findall(r"<li>(.*?)</li>", mod_facts(view("o/r", commit_message="word " * 60)))]
+        (message,) = [item[len("Last commit message: "):] for item in items if item.startswith("Last commit message: ")]
+        self.assertTrue(message.endswith("…."), message)
+        self.assertLessEqual(len(message), 125)
 
     def test_facts_sentence_variants(self):
         cases = [(dict(games=("A", "B", "C")), "For A, B and C."),
@@ -32,29 +40,30 @@ class Facts(unittest.TestCase):
                  (dict(last_commit=None), "Last commit not determined."),
                  (dict(install_found=True, keys_found=True), "Install steps found. Keys list found."),
                  (dict(install_found=False), "Install steps not found in the README or docs."),
-                 (dict(mentions=["NVDA"]), "README mentions NVDA."),
-                 (dict(mentions=["NVDA", "JAWS", "SAPI"]), "README mentions NVDA, JAWS and SAPI."),
+                 (dict(commit_message="Fix the menus."), "Last commit message: Fix the menus."),
                  (dict(is_fork=True, fork_of=None), "Fork."),
                  (dict(archived=True), "Archived by its owner."),
                  (dict(stale_since="2026-11-20"), "Facts last confirmed on 20 November 2026."),
                  (dict(missing_since="2026-11-25"), "Repository not found since 25 November 2026."),
-                 (dict(forum=(1, 2)), "Forum topic 1. Forum topic 2."),
                  (dict(note="Continues an earlier mod."), "Continues an earlier mod.")]
         for fields, expected in cases:
             with self.subTest(expected):
                 self.assertIn(expected, text_of(mod_facts(view("o/r", **fields))))
-        plain = text_of(mod_facts(view("o/r", mentions=[])))
-        for absent in ("README mentions", "Fork", "Archived", "Forum", "Guide", "confirmed", "not found since"):
+        plain = text_of(mod_facts(view("o/r")))
+        for absent in ("message", "Fork", "Archived", "Guide", "confirmed", "not found since"):
             self.assertNotIn(absent, plain)
 
 
 class Index(unittest.TestCase):
     def test_other_peoples_text_is_escaped(self):
         v = view("o/r", name='Cook, Serve <3 & "more"', author="A<b>", games=("G <script>alert(1)</script>",),
-                 release_tag="<img src=x>", release_date="2026-11-24T00:00:00Z", note="5 > 4 & so on")
+                 release_tag="<img src=x>", release_date="2026-11-24T00:00:00Z", note="5 > 4 & so on",
+                 commit_message="Merge <b>branch</b> & fix")
         page = render_index([v], NOW)
         self.assertNotIn("<script>alert", page)
         self.assertNotIn("<img", page)
+        self.assertNotIn("<b>branch", page)
+        self.assertIn("Merge &lt;b&gt;branch&lt;/b&gt; &amp; fix", page)
         self.assertIn("Cook, Serve &lt;3 &amp; &quot;more&quot;, by A&lt;b&gt;", page)
         self.assertIn("5 &gt; 4 &amp; so on", page)
 
@@ -90,14 +99,14 @@ class Index(unittest.TestCase):
         self.assertNotIn("http", " ".join(a.get("src", "") for a in doc.all_attrs()))
 
     def test_facts_are_a_list_with_one_item_per_fact(self):
-        v = view("o/r", forum=(1,), note="A note.")
+        v = view("o/r", commit_message="Fix menus", note="A note.")
         doc = parse(render_index([v], NOW))
         self.assertEqual(len(doc.attrs("ul", **{"class": "facts"})), 1)
         nav_items = 2
         self.assertEqual(doc.texts("li")[nav_items:], [
-            "For Example Game.", "Last commit 24 November 2026.", "No release.",
+            "For Example Game.", "Last commit 24 November 2026.", "Last commit message: Fix menus.", "No release.",
             "Install steps not found in the README or docs.", "Keys list not found in the README or docs.",
-            "Forum topic.", "A note."])
+            "A note."])
         self.assertEqual(doc.texts("p")[-1:], [""])   # the status message is the last paragraph, so articles hold none
 
     def test_keys_inside_the_mod(self):

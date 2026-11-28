@@ -12,13 +12,13 @@ import dataclasses
 import json
 
 from tracker.docscheck import guide_candidates
-from tracker.forks import own_work
+from tracker.forks import own_work, readable_message
 from tracker.github import LookupFailed
 
 BATCH = 5
 DOCS_DIRS = ("docs", "doc", "documentation", "guide", "guides", "manual", "help", "wiki")
 MAX_DOCS_DIRS = 2
-COMMIT = "target { ... on Commit { committedDate } }"
+COMMIT = "target { ... on Commit { committedDate messageHeadline messageBody } }"
 TREE = "... on Tree { entries { name type } }"
 BLOB = "... on Blob { text }"
 FAILED = object()
@@ -32,6 +32,7 @@ class Facts:
     parent: str | None
     is_archived: bool
     last_commit: str | None
+    last_commit_message: str | None
     commit_branch: str | None
     own_commits: int | None
     parent_last_commit: str | None
@@ -109,6 +110,10 @@ def tip(ref):
     return ((ref or {}).get("target") or {}).get("committedDate")
 
 
+def headline(ref):
+    return readable_message((ref or {}).get("target"))
+
+
 def entries_of(tree):
     return (tree or {}).get("entries") or []
 
@@ -136,9 +141,9 @@ def base_facts(entry, node):
         tag, date, pre = None, None, False
     default = node.get("defaultBranchRef")
     if entry.branch:
-        last_commit, branch = tip(node.get("named")), entry.branch
+        last_commit, message, branch = tip(node.get("named")), headline(node.get("named")), entry.branch
     else:
-        last_commit, branch = tip(default), (default or {}).get("name")
+        last_commit, message, branch = tip(default), headline(default), (default or {}).get("name")
     return Facts(
         name_with_owner=node["nameWithOwner"],
         description=node.get("description") or "",
@@ -146,6 +151,7 @@ def base_facts(entry, node):
         parent=(node.get("parent") or {}).get("nameWithOwner"),
         is_archived=bool(node.get("isArchived")),
         last_commit=last_commit,
+        last_commit_message=message,
         commit_branch=branch,
         own_commits=None,
         parent_last_commit=None,
@@ -190,9 +196,10 @@ def fetch_all(gh, entries, fork_work=own_work):
             outcomes[key] = Outcome("failed", None)
             continue
         if work is None:
-            f.last_commit, f.commit_branch, f.own_commits = None, None, 0
+            f.last_commit, f.last_commit_message, f.commit_branch, f.own_commits = None, None, None, 0
         else:
             f.last_commit, f.commit_branch, f.own_commits = work.newest_own_commit, work.branch, work.own_commits
+            f.last_commit_message = work.newest_own_message
             f.parent_last_commit = work.parent_last_commit
 
     def fail(key):
