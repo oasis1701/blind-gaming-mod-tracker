@@ -1,6 +1,42 @@
 """Test doubles and builders shared by the tests."""
 
-from tracker.github import NotFound
+import re
+
+from tracker.github import LookupFailed, NotFound
+from tracker.modlist import Entry
+
+BLOCK = re.compile(r'(\w+): repository\(owner: "([^"]*)", name: "([^"]*)"\)')
+
+
+class FakeGitHub:
+    """Answers repository blocks from a dict keyed by lowercased owner/name."""
+
+    def __init__(self, repos, broken=(), alone_only=(), rest_replies=None):
+        self.repos = {key.lower(): value for key, value in repos.items()}
+        self.broken = {name.lower() for name in broken}
+        self.alone_only = {name.lower() for name in alone_only}
+        self.rest_replies = dict(rest_replies or {})
+        self.queries = []
+
+    def graphql(self, query):
+        self.queries.append(query)
+        blocks = [(alias, ("%s/%s" % (owner, name)).lower()) for alias, owner, name in BLOCK.findall(query)]
+        names = {name for _, name in blocks}
+        if names & self.broken:
+            raise LookupFailed("broken: %s" % sorted(names & self.broken))
+        if len(names) > 1 and names & self.alone_only:
+            raise LookupFailed("only answers alone: %s" % sorted(names & self.alone_only))
+        return {alias: self.repos.get(name) for alias, name in blocks}
+
+    def rest(self, path):
+        if path not in self.rest_replies:
+            raise NotFound(path)
+        return self.rest_replies[path]
+
+
+def entry(repo, **fields):
+    fields.setdefault("games", ("G",))
+    return Entry(repo=repo, **fields)
 
 
 class ScriptedGitHub:
