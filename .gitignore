@@ -1,0 +1,5 @@
+research/
+_site/
+__pycache__/
+*.pyc
+HANDOFF.md
