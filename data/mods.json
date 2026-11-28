@@ -1,9 +1,10 @@
 {
- "generated": "2026-11-28T02:32:32Z",
+ "generated": "2026-11-28T02:51:03Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
     "commit_branch": "master",
+    "commit_count": 172,
     "description": "An accessibility mod for Plants VS Zombies",
     "docs": {
      "install": {
@@ -65,6 +66,7 @@
   "hasajaza/wesnoth": {
    "facts": {
     "commit_branch": "wesnoth-access",
+    "commit_count": null,
     "description": "An open source, turn-based strategy game with a high fantasy theme.",
     "docs": {
      "install": {
@@ -146,6 +148,7 @@
   "khanshoaib3/stardew-access": {
    "facts": {
     "commit_branch": "development",
+    "commit_count": 1406,
     "description": "An accessibility mod for Stardew Valley with screen reader  and keyboard only support!",
     "docs": {
      "install": {
@@ -206,6 +209,7 @@
   "nuive/pokemon-access": {
    "facts": {
     "commit_branch": "master",
+    "commit_count": 26,
     "description": "Scripts which make Pokémon Games accessible to Screen Reader users",
     "docs": {
      "install": {
@@ -256,6 +260,7 @@
   "oasis1701/msfs-blind-assist": {
    "facts": {
     "commit_branch": "main",
+    "commit_count": 7121,
     "description": "Accessible windows application allowing totally blind aviation enthusiasts to hear and fly supported aircraft in MSFS2020 and MSFS2024",
     "docs": {
      "install": {
