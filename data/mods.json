@@ -1,0 +1,367 @@
+{
+ "generated": "2026-11-28T02:07:09Z",
+ "mods": {
+  "cg8516/pvza11y": {
+   "facts": {
+    "commit_branch": "master",
+    "description": "An accessibility mod for Plants VS Zombies",
+    "docs": {
+     "install": {
+      "found": true,
+      "source": "README heading"
+     },
+     "keys": {
+      "found": false,
+      "source": ""
+     }
+    },
+    "docs_files": [],
+    "is_archived": false,
+    "is_fork": false,
+    "last_commit": "2024-07-27T07:50:31Z",
+    "mentions": [
+     "NVDA",
+     "JAWS",
+     "SAPI"
+    ],
+    "name_with_owner": "CG8516/PvZA11y",
+    "own_commits": null,
+    "parent": null,
+    "parent_last_commit": null,
+    "release_count": 24,
+    "release_date": "2024-02-07T08:30:47Z",
+    "release_prerelease": true,
+    "release_tag": "beta.1.17.2",
+    "top_level": [
+     ".gitattributes",
+     ".gitignore",
+     "Config.cs",
+     "Dot Net 8.0 Download Link.url",
+     "Input.cs",
+     "InputRebind.cs",
+     "Key.cs",
+     "LICENSE.txt",
+     "Language",
+     "MemoryIO.cs",
+     "Pointers",
+     "Program.cs",
+     "Properties",
+     "PvZA11y-Updater.exe",
+     "PvZA11y.csproj",
+     "PvZA11y.sln",
+     "Readme.md",
+     "RegistryKeys",
+     "Text.cs",
+     "Widgets",
+     "app.manifest",
+     "enums.cs",
+     "readme.txt"
+    ]
+   },
+   "last_confirmed": "2026-11-28",
+   "missing_since": null
+  },
+  "hasajaza/wesnoth": {
+   "facts": {
+    "commit_branch": "wesnoth-access",
+    "description": "An open source, turn-based strategy game with a high fantasy theme.",
+    "docs": {
+     "install": {
+      "found": true,
+      "source": "README heading"
+     },
+     "keys": {
+      "found": false,
+      "source": ""
+     }
+    },
+    "docs_files": [
+     "doc/CMakeLists.txt",
+     "doc/SConscript"
+    ],
+    "is_archived": false,
+    "is_fork": true,
+    "last_commit": "2026-11-26T12:41:02Z",
+    "mentions": [],
+    "name_with_owner": "hasajaza/wesnoth",
+    "own_commits": 733,
+    "parent": "wesnoth/wesnoth",
+    "parent_last_commit": "2026-11-27T15:56:48Z",
+    "release_count": 1,
+    "release_date": "2026-11-25T17:34:17Z",
+    "release_prerelease": false,
+    "release_tag": "access-latest",
+    "top_level": [
+     ".clang-tidy",
+     ".editorconfig",
+     ".gitattributes",
+     ".github",
+     ".gitignore",
+     ".gitmodules",
+     ".luacheckrc",
+     "CMakeLists.txt",
+     "CMakePresets.json",
+     "CODE_OF_CONDUCT.md",
+     "CONTRIBUTING.md",
+     "COPYING",
+     "INSTALL.md",
+     "README.md",
+     "SConstruct",
+     "add_source_file",
+     "attic",
+     "changelog.md",
+     "changelog_entries",
+     "cmake",
+     "config.h.cmake",
+     "copyright",
+     "copyrights.csv",
+     "cwesnoth.cmd",
+     "data",
+     "doc",
+     "fastlane",
+     "fonts",
+     "images",
+     "misc",
+     "packaging",
+     "po",
+     "projectfiles",
+     "run_boost_tests",
+     "run_wml_tests",
+     "scons",
+     "sounds",
+     "source_lists",
+     "src",
+     "translations",
+     "update_copyrights",
+     "utils",
+     "vcpkg.json",
+     "wml_test_schedule"
+    ]
+   },
+   "last_confirmed": "2026-11-28",
+   "missing_since": null
+  },
+  "khanshoaib3/stardew-access": {
+   "facts": {
+    "commit_branch": "development",
+    "description": "An accessibility mod for Stardew Valley with screen reader  and keyboard only support!",
+    "docs": {
+     "install": {
+      "found": true,
+      "source": "file docs/setup.md"
+     },
+     "keys": {
+      "found": true,
+      "source": "file docs/keybindings.md"
+     }
+    },
+    "docs_files": [
+     "docs/README.md",
+     "docs/commands.md",
+     "docs/compiler_script.rb",
+     "docs/config.md",
+     "docs/features.md",
+     "docs/keybindings.md",
+     "docs/setup.md"
+    ],
+    "is_archived": false,
+    "is_fork": false,
+    "last_commit": "2026-09-22T07:31:52Z",
+    "mentions": [],
+    "name_with_owner": "stardew-access/stardew-access",
+    "own_commits": null,
+    "parent": null,
+    "parent_last_commit": null,
+    "release_count": 51,
+    "release_date": "2025-06-30T09:41:56Z",
+    "release_prerelease": false,
+    "release_tag": "v1.6.2",
+    "top_level": [
+     ".DS_Store",
+     ".all-contributorsrc",
+     ".editorconfig",
+     ".gitattributes",
+     ".github",
+     ".gitignore",
+     ".gitmodules",
+     "CODE_OF_CONDUCT.md",
+     "CONTRIBUTING.md",
+     "LICENSE",
+     "LICENSE-NVDA",
+     "LICENSE-TOLK",
+     "docs",
+     "invalid-selection-license.txt",
+     "ref",
+     "stardew-access-content-pack",
+     "stardew-access.sln",
+     "stardew-access"
+    ]
+   },
+   "last_confirmed": "2026-11-28",
+   "missing_since": null
+  },
+  "nuive/pokemon-access": {
+   "facts": {
+    "commit_branch": "master",
+    "description": "Scripts which make Pokémon Games accessible to Screen Reader users",
+    "docs": {
+     "install": {
+      "found": true,
+      "source": "README heading"
+     },
+     "keys": {
+      "found": true,
+      "source": "README heading"
+     }
+    },
+    "docs_files": [],
+    "is_archived": false,
+    "is_fork": false,
+    "last_commit": "2022-11-18T03:29:57Z",
+    "mentions": [
+     "NVDA"
+    ],
+    "name_with_owner": "nuive/pokemon-access",
+    "own_commits": null,
+    "parent": null,
+    "parent_last_commit": null,
+    "release_count": 0,
+    "release_date": null,
+    "release_prerelease": false,
+    "release_tag": null,
+    "top_level": [
+     "a-star.lua",
+     "crc32.lua",
+     "encoding.lua",
+     "game",
+     "gb.lua",
+     "gba.lua",
+     "message.lua",
+     "message",
+     "pokemon.lua",
+     "readme.md",
+     "serpent.lua",
+     "sounds",
+     "tolk.lua",
+     "win-controls.lua"
+    ]
+   },
+   "last_confirmed": "2026-11-28",
+   "missing_since": null
+  },
+  "oasis1701/msfs-blind-assist": {
+   "facts": {
+    "commit_branch": "main",
+    "description": "Accessible windows application allowing totally blind aviation enthusiasts to hear and fly supported aircraft in MSFS2020 and MSFS2024",
+    "docs": {
+     "install": {
+      "found": true,
+      "source": "README heading"
+     },
+     "keys": {
+      "found": false,
+      "source": ""
+     }
+    },
+    "docs_files": [
+     "docs/QUICK-REFERENCE.md",
+     "docs/a32nx.md",
+     "docs/a380x.md",
+     "docs/adding-features.md",
+     "docs/aircraft-definitions.md",
+     "docs/architecture.md",
+     "docs/audio.md",
+     "docs/b757.md",
+     "docs/development.md",
+     "docs/fenix-increment-decrement.md",
+     "docs/first-officer.md",
+     "docs/flypad.md",
+     "docs/gemini.md",
+     "docs/gsx.md",
+     "docs/hotkey-system.md",
+     "docs/hs787.md",
+     "docs/ifly-737.md",
+     "docs/location-data.md",
+     "docs/md11.md",
+     "docs/pmdg-737.md",
+     "docs/pmdg-777.md",
+     "docs/pmdg-efb.md",
+     "docs/sayintentions.md",
+     "docs/sim-tablet.md",
+     "docs/taxi-guidance.md",
+     "docs/tooling.md",
+     "docs/troubleshooting-playbook.md",
+     "docs/updates.md",
+     "docs/user-guide.md",
+     "docs/variable-system.md",
+     "docs/vatsim.md",
+     "docs/virtual-pilot.md",
+     "docs/visual-guidance.md",
+     "docs/volanta.md",
+     "docs/wasm-memory.md",
+     "docs/weather.md",
+     "guide/airbus-aircraft.md",
+     "guide/approach-and-landing.md",
+     "guide/boeing-aircraft-and-the-md-11.md",
+     "guide/core-concepts.md",
+     "guide/first-officer.md",
+     "guide/gates-gsx-and-docking.md",
+     "guide/general-flying-concepts.md",
+     "guide/getting-started.md",
+     "guide/glossary.md",
+     "guide/ground-traffic.md",
+     "guide/hotkey-reference.md",
+     "guide/index.md",
+     "guide/knowing-where-you-are.md",
+     "guide/networks-and-integrations.md",
+     "guide/planning-your-flight.md",
+     "guide/takeoff-climb-and-cruise.md",
+     "guide/taxi-guidance.md",
+     "guide/tone-cheat-sheet.md",
+     "guide/troubleshooting-and-faq.md",
+     "guide/weather.md",
+     "guide/welcome.md"
+    ],
+    "is_archived": false,
+    "is_fork": false,
+    "last_commit": "2026-11-27T21:38:26Z",
+    "mentions": [],
+    "name_with_owner": "oasis1701/msfs-blind-assist",
+    "own_commits": null,
+    "parent": null,
+    "parent_last_commit": null,
+    "release_count": 61,
+    "release_date": "2026-11-17T14:43:56Z",
+    "release_prerelease": false,
+    "release_tag": "v10.0.0",
+    "top_level": [
+     ".claude",
+     ".editorconfig",
+     ".gitattributes",
+     ".github",
+     ".gitignore",
+     "CLAUDE.md",
+     "LICENSE",
+     "MSFSBlindAssist.DisplayLayouts",
+     "MSFSBlindAssist.sln",
+     "MSFSBlindAssist",
+     "MSFSBlindAssistUpdater",
+     "README.md",
+     "SimConnect_msfs_2020.dll",
+     "SimConnect_msfs_2024.dll",
+     "changelog.d",
+     "docs",
+     "guide",
+     "lib",
+     "nvda_controllerClient",
+     "plugins",
+     "scripts",
+     "tests",
+     "tools"
+    ]
+   },
+   "last_confirmed": "2026-11-28",
+   "missing_since": null
+  }
+ }
+}
