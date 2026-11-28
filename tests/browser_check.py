@@ -14,7 +14,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from tests.fakes import NOW, view  # noqa: E402
-from tracker.render import render_index, write_site  # noqa: E402
+from tracker.modlist import Entry  # noqa: E402
+from tracker.render import render_elsewhere, render_index, write_site  # noqa: E402
 
 VIEWS = [
     view("z/zeta", name="Zeta Mod", games=("Game C",), last_commit="2026-11-26T10:00:00Z"),
@@ -24,6 +25,11 @@ VIEWS = [
 COMMIT_ORDER = ["Zeta Mod, by z", "alpha Mod, by a", "Mid Mod, by m"]
 NAME_ORDER = ["alpha Mod, by a", "Mid Mod, by m", "Zeta Mod, by z"]
 GAME_ORDER = ["Mid Mod, by m", "alpha Mod, by a", "Zeta Mod, by z"]
+
+LINKS = [
+    Entry(link="https://example.org/b/", games=("Factorio",), name="Bravo Mod", author="B"),
+    Entry(link="https://example.org/a/", games=("Zelda",), name="Alpha Mod", author="A"),
+]
 
 failures = []
 
@@ -41,7 +47,7 @@ def headings(page):
 def main():
     with tempfile.TemporaryDirectory() as folder:
         site = pathlib.Path(folder)
-        write_site(site, {"index.html": render_index(VIEWS, NOW)})
+        write_site(site, {"index.html": render_index(VIEWS, NOW), "elsewhere.html": render_elsewhere(LINKS)})
         address = (site / "index.html").as_uri()
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -84,6 +90,16 @@ def main():
             quiet.goto(address)
             check("without the script every mod is listed in commit order", headings(quiet) == COMMIT_ORDER, headings(quiet))
             check("without the script the sort buttons stay hidden", not quiet.is_visible("#sort-buttons"))
+
+            other = browser.new_page()
+            other.goto((site / "elsewhere.html").as_uri())
+            check("elsewhere page starts in name order", headings(other) == ["Alpha Mod, by A", "Bravo Mod, by B"], headings(other))
+            other.get_by_role("button", name="Sort by game").click()
+            check("elsewhere page sorts by game", headings(other) == ["Bravo Mod, by B", "Alpha Mod, by A"], headings(other))
+            check("elsewhere status announces", other.locator("#sort-status").inner_text().strip() == "Sorted by game, A to Z. 2 mods.")
+            check("elsewhere address records game", other.url.endswith("?sort=game"), other.url)
+            other.get_by_role("button", name="Sort by name").click()
+            check("elsewhere default order clears the query", "?" not in other.url, other.url)
             browser.close()
     if failures:
         print("%d checks failed" % len(failures))

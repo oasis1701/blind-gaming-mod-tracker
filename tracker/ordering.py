@@ -76,6 +76,22 @@ def ranks(views):
     return result
 
 
+LINK_ORDERS = ("name", "game")
+LINK_SORT_KEYS = {
+    "name": lambda x: (fold(x.name), x.key),
+    "game": lambda x: (fold(x.games[0]), fold(x.name), x.key),
+}
+
+
+def link_ranks(entries):
+    """Positions of link entries in the two orders of the page for mods hosted elsewhere."""
+    result = {}
+    for name in LINK_ORDERS:
+        ordered = sorted(entries, key=LINK_SORT_KEYS[name])
+        result[name] = {x.key: position for position, x in enumerate(ordered)}
+    return result
+
+
 def build_views(entries, records, today):
     views = []
     seen = set()

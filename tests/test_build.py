@@ -2,6 +2,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+import unittest.mock
 
 from tests.fakes import NOW, FakeGitHub
 from tests.test_fetch import node
@@ -81,6 +82,20 @@ class Build(unittest.TestCase):
         self.assertNotIn("forum.audiogames.net", page)
         stored = json.loads(self.data_path.read_text(encoding="utf-8"))
         self.assertEqual(stored["mods"]["a/one"]["facts"]["mentions"], ["NVDA"])
+
+    def test_all_three_pages_and_link_entries_only_elsewhere(self):
+        self.list_path.write_text(LIST + '\n[[mod]]\nlink = "https://example.org/x/"\ngames = ["G"]\nname = "Far Mod"\nauthor = "Far"\n',
+                                  encoding="utf-8")
+        self.assertEqual(self.build(), 0)
+        for name in ("index.html", "elsewhere.html", "about.html"):
+            self.assertTrue((self.out / name).exists(), name)
+        self.assertNotIn("Far Mod", (self.out / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("Far Mod, by Far", (self.out / "elsewhere.html").read_text(encoding="utf-8"))
+
+    def test_about_page_links_to_the_repository_issues(self):
+        with unittest.mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "someone/tracker"}):
+            self.build()
+        self.assertIn('href="https://github.com/someone/tracker/issues"', (self.out / "about.html").read_text(encoding="utf-8"))
 
     def test_docs_link_counts_as_found(self):
         self.list_path.write_text(LIST.replace('games = ["First Game"]', 'games = ["First Game"]\ndocs = "https://x.org/guide"'), encoding="utf-8")

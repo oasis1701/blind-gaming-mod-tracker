@@ -3,10 +3,11 @@ import re
 import tempfile
 import unittest
 
-from tests.fakes import NOW, view
+from tests.fakes import NOW, entry, view
 from tests.htmlcheck import parse, text_of
+from tracker.modlist import Entry
 from tracker.ordering import ORDERS
-from tracker.render import full_date, mod_facts, render_index, write_site
+from tracker.render import full_date, mod_facts, render_about, render_elsewhere, render_index, write_site
 
 
 class Facts(unittest.TestCase):
@@ -121,6 +122,50 @@ class Index(unittest.TestCase):
         text = text_of(mod_facts(view("o/r", keys_found=True, keys_in_mod=True)))
         self.assertIn("Keys list is inside the mod.", text)
         self.assertNotIn("Keys list found", text)
+
+    def test_elsewhere_page(self):
+        entries = [Entry(link="https://example.org/zeta/", games=("Zeta Game",), name="Zeta Mod", author="Zed", forum=(77,), note="A note."),
+                   Entry(link="https://www.nexusmods.com/x/mods/1", games=("Alpha Game", "Beta Game"), name="alpha mod", author="Ann"),
+                   entry("a/b")]
+        page = render_elsewhere(entries)
+        doc = parse(page)
+        self.assertEqual(doc.texts("h1"), ["Mods hosted elsewhere"])
+        self.assertEqual(doc.texts("h2"), ["alpha mod, by Ann", "Zeta Mod, by Zed"])
+        self.assertIn("These mods are not on GitHub, so the tracker cannot show when they were last updated.", doc.all_text())
+        self.assertIn("2 mods listed.", doc.all_text())
+        self.assertIn("For Alpha Game and Beta Game. Hosted at nexusmods.com.", doc.all_text())
+        self.assertIn("For Zeta Game. Hosted at example.org. A note.", doc.all_text())
+        self.assertNotIn("forum.audiogames.net", page)
+        self.assertEqual(doc.texts("button"), ["Sort by name", "Sort by game"])
+        self.assertEqual([b.get("aria-pressed") for b in doc.attrs("button")], ["true", "false"])
+        self.assertEqual([a["data-rank-name"] for a in doc.attrs("article")], ["0", "1"])
+        self.assertEqual([a["data-rank-game"] for a in doc.attrs("article")], ["0", "1"])
+        self.assertTrue(all("data-rank-commit" not in a for a in doc.attrs("article")))
+        self.assertEqual([a["href"] for a in doc.attrs("a") if "rel" not in a][:3], ["#mods", "index.html", "about.html"])
+        self.assertEqual(doc.attrs("p", id="sort-status")[0]["role"], "status")
+        self.assertEqual([a["src"] for a in doc.attrs("script")], ["tracker.js"])
+
+    def test_elsewhere_game_order(self):
+        entries = [Entry(link="https://a.org/", games=("Zelda",), name="A", author="X"),
+                   Entry(link="https://b.org/", games=("Factorio",), name="B", author="Y")]
+        doc = parse(render_elsewhere(entries))
+        self.assertEqual([(a["data-key"], a["data-rank-game"]) for a in doc.attrs("article")], [("https://a.org/", "1"), ("https://b.org/", "0")])
+
+    def test_about_page(self):
+        page = render_about("https://github.com/someone/blind-gaming-mod-tracker")
+        doc = parse(page)
+        text = doc.all_text()
+        for words in ("AudioGames.net", "Accessible Gaming Wiki", "GitHub", "not found in the README or docs", "open an issue",
+                      "inside the mod"):
+            self.assertIn(words, text)
+        self.assertIn('href="https://github.com/someone/blind-gaming-mod-tracker/issues"', page)
+        self.assertNotIn("/issues", render_about(None))
+        self.assertIn("open an issue", parse(render_about(None)).all_text())
+        self.assertEqual(doc.texts("h1"), ["About the Blind Gaming Mod Tracker"])
+        self.assertGreater(len(doc.texts("h2")), 2)
+        self.assertEqual(doc.texts("h3"), [])
+        self.assertEqual(doc.attrs("script"), [])
+        self.assertEqual([a["href"] for a in doc.attrs("a")][:3], ["#mods", "index.html", "elsewhere.html"])
 
     def test_one_mod_is_singular(self):
         self.assertIn("1 mod listed.", parse(render_index([view("a/one")], NOW)).all_text())

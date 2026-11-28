@@ -2,6 +2,7 @@
 
 import dataclasses
 import datetime
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from tracker.fetch import fetch_all
 from tracker.github import GitHub, get_token
 from tracker.modlist import ListError, load_list
 from tracker.ordering import build_views
-from tracker.render import render_index, write_site
+from tracker.render import render_about, render_elsewhere, render_index, write_site
 from tracker.store import RunFailed, load_generated, load_store, merge, save_store
 
 LEFT_OUT = ("readme", "guide_texts")
@@ -64,7 +65,12 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
 
     # Every page is rendered in memory before anything is written.
     views = build_views(entries, records, today)
-    pages = {"index.html": render_index(views, generated)}
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    pages = {
+        "index.html": render_index(views, generated),
+        "elsewhere.html": render_elsewhere(entries),
+        "about.html": render_about("https://github.com/" + repository if repository else None),
+    }
     write_site(Path(out_dir), pages)
     if write_data and not offline:
         save_store(Path(data_path), records, iso_minute(generated))
