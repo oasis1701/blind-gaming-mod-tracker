@@ -1,6 +1,7 @@
 """Test doubles and builders shared by the tests."""
 
 import re
+from datetime import date, datetime, timezone
 
 from tracker.github import LookupFailed, NotFound
 from tracker.modlist import Entry
@@ -37,6 +38,34 @@ class FakeGitHub:
 def entry(repo, **fields):
     fields.setdefault("games", ("G",))
     return Entry(repo=repo, **fields)
+
+
+def D(day):
+    return date(2026, 11, day)
+
+
+NOW = datetime(2026, 11, 27, 5, 17, tzinfo=timezone.utc)
+
+
+def facts(name="a/b", **changes):
+    """A stored facts dict with plain defaults."""
+    result = {
+        "name_with_owner": name, "description": "", "is_fork": False, "parent": None, "is_archived": False,
+        "last_commit": "2026-11-24T10:00:00Z", "commit_branch": "main", "own_commits": None, "parent_last_commit": None,
+        "release_tag": None, "release_date": None, "release_prerelease": False, "release_count": 0,
+        "top_level": [], "docs_files": [],
+        "docs": {"install": {"found": False, "source": ""}, "keys": {"found": False, "source": ""}},
+        "mentions": [],
+    }
+    unknown = set(changes) - set(result)
+    if unknown:
+        raise TypeError("unknown facts fields %s" % sorted(unknown))
+    result.update(changes)
+    return result
+
+
+def record(facts, last_confirmed="2026-11-27", missing_since=None):
+    return {"facts": facts, "last_confirmed": last_confirmed, "missing_since": missing_since}
 
 
 class ScriptedGitHub:
