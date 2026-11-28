@@ -11,6 +11,7 @@ from tracker.fetch import fetch_all
 from tracker.github import GitHub, get_token
 from tracker.modlist import ListError, load_list
 from tracker.ordering import build_views
+from tracker.report import render_report
 from tracker.render import render_about, render_elsewhere, render_index, write_site
 from tracker.store import RunFailed, load_generated, load_store, merge, save_store
 
@@ -43,6 +44,7 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
         return 2
     previous = load_store(Path(data_path))
 
+    summary = None
     if offline:
         records = previous
         stored_time = load_generated(Path(data_path))
@@ -74,4 +76,7 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
     write_site(Path(out_dir), pages)
     if write_data and not offline:
         save_store(Path(data_path), records, iso_minute(generated))
+        suggestions = []
+        with open(report_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(render_report(summary, records, suggestions, generated))
     return 0

@@ -45,6 +45,12 @@ class Build(unittest.TestCase):
         self.assertNotIn("readme", stored["mods"]["a/one"]["facts"])
         self.assertNotIn("guide_texts", stored["mods"]["a/one"]["facts"])
 
+    def test_online_build_writes_the_report(self):
+        self.build()
+        data = self.report.read_bytes()
+        self.assertTrue(data.startswith(b"# Tracker report\n\nRun of 27 November 2026 at 05:17 UTC. 2 mods in the list."))
+        self.assertNotIn(b"\r\n", data)
+
     def test_local_build_does_not_touch_data(self):
         self.assertEqual(self.build(write_data=False), 0)
         self.assertFalse(self.data_path.exists())
