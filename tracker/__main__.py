@@ -63,9 +63,19 @@ def main(argv=None):
     probe_parser = commands.add_parser("probe", help="check that GitHub lookups work")
     probe_parser.add_argument("--list", default="mods.toml")
     probe_parser.add_argument("--out")
+    build_parser = commands.add_parser("build", help="fetch the facts and build the site")
+    build_parser.add_argument("--list", default="mods.toml")
+    build_parser.add_argument("--data", default="data/mods.json")
+    build_parser.add_argument("--out", default="_site")
+    build_parser.add_argument("--report", default="REPORT.md")
+    build_parser.add_argument("--offline", action="store_true", help="rebuild the pages from the data file with no network")
+    build_parser.add_argument("--write-data", action="store_true", help="also write the data file and report (the job on GitHub does this)")
     args = parser.parse_args(argv)
     if args.command == "probe":
         return probe(args)
+    if args.command == "build":
+        from tracker.build import run_build
+        return run_build(args.list, args.data, args.out, args.report, offline=args.offline, write_data=args.write_data)
     return 2
 
 

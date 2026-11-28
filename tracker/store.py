@@ -36,6 +36,15 @@ def load_store(path):
         return {}
 
 
+def load_generated(path):
+    """The time the stored facts were written, or None."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle).get("generated")
+    except FileNotFoundError:
+        return None
+
+
 def save_store(path, records, generated):
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps({"generated": generated, "mods": records}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
