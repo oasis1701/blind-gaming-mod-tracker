@@ -6,7 +6,8 @@ import tomllib
 
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 TEXT_FIELDS = ("name", "author", "docs", "note", "branch")
-KNOWN = {"repo", "link", "games", "forum", *TEXT_FIELDS}
+KEYS_IN_MOD = "in the mod"
+KNOWN = {"repo", "link", "games", "forum", "keys", *TEXT_FIELDS}
 
 
 class ListError(Exception):
@@ -24,6 +25,7 @@ class Entry:
     forum: tuple[int, ...] = ()
     note: str | None = None
     branch: str | None = None
+    keys: str | None = None  # "in the mod" when the keys list is inside the mod itself
 
     @property
     def key(self):
@@ -98,7 +100,12 @@ def check_entry(label, number, item):
     if not isinstance(forum, list) or not all(type(topic) is int and topic > 0 for topic in forum):
         fail("forum must be a list of topic numbers, such as [12345]")
 
+    if item.get("keys") is not None and item["keys"] != KEYS_IN_MOD:
+        fail('keys can only be "%s", for a mod whose keys list is inside the mod itself' % KEYS_IN_MOD)
+
     if link is not None:
+        if item.get("keys") is not None:
+            fail("keys can only be given for a repo entry")
         if item.get("branch") is not None:
             fail("branch can only be given for a repo entry")
         if item.get("name") is None:
@@ -111,5 +118,6 @@ def check_entry(label, number, item):
         link=link,
         games=tuple(games),
         forum=tuple(forum),
+        keys=item.get("keys"),
         **{field: item.get(field) for field in TEXT_FIELDS},
     )

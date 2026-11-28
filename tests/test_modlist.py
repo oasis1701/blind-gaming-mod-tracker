@@ -95,6 +95,18 @@ class LoadList(unittest.TestCase):
     def test_link_needs_a_scheme(self):
         self.assert_rejected(LINK.replace("https://example.org/x/", "example.org"), "http")
 
+    def test_keys_inside_the_mod(self):
+        (entry,) = self.load('[[mod]]\nrepo = "a/b"\ngames = ["G"]\nkeys = "in the mod"\n')
+        self.assertEqual(entry.keys, "in the mod")
+        (plain,) = self.load('[[mod]]\nrepo = "a/b"\ngames = ["G"]\n')
+        self.assertIsNone(plain.keys)
+
+    def test_keys_takes_one_value(self):
+        self.assert_rejected('[[mod]]\nrepo = "a/b"\ngames = ["G"]\nkeys = "in game"\n', "keys", "in the mod")
+
+    def test_keys_on_a_link_entry(self):
+        self.assert_rejected(LINK + 'keys = "in the mod"\n', "keys")
+
     def test_invalid_toml(self):
         self.assert_rejected('[[mod]\nrepo = "a/b"\n', "mods.toml")
 

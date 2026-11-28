@@ -2,6 +2,7 @@
 repo = "oasis1701/msfs-blind-assist"
 games = ["Microsoft Flight Simulator 2020", "Microsoft Flight Simulator 2024"]
 forum = [59077]
+keys = "in the mod"
 
 [[mod]]
 repo = "nuive/pokemon-access"

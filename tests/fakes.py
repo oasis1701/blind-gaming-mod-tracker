@@ -76,7 +76,7 @@ def view(key, **fields):
         "key": key, "name": name or key, "author": owner if name else key, "games": ("Example Game",),
         "url": "https://github.com/" + key, "last_commit": "2026-11-24T10:00:00Z",
         "release_tag": None, "release_date": None, "prerelease": False,
-        "install_found": False, "keys_found": False, "mentions": [],
+        "install_found": False, "keys_found": False, "keys_in_mod": False, "mentions": [],
         "is_fork": False, "fork_of": None, "archived": False, "note": None, "forum": (), "docs_link": None,
         "stale_since": None, "missing_since": None,
     }

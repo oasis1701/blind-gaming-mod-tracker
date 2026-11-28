@@ -384,6 +384,13 @@ These were settled after the owner approved the design, from tests run while wri
 - Documentation patterns. The heading and file name patterns were tightened after listing everything they matched in the trial data. The plan holds the exact patterns.
 - Build order. The seed list is done last, after the report exists, because the report helps with its review.
 
+## Changes after the first screen reader test
+
+The owner tested the live page with NVDA on 28 November 2026. These changes follow from that test and override earlier sentences where they differ.
+
+- Facts as a list. Under each mod's heading the facts are a list with one item per fact, in place of one paragraph. The owner found the single paragraph hard to read. The items keep the order and wording given under "The main page".
+- Keys list inside the mod. A `repo` entry can carry `keys = "in the mod"` for a mod whose keys list is inside the mod itself, as with the owner's MSFS Blind Assist. The page then says "Keys list is inside the mod", and the documentation sort counts the keys list as found. The about page says that the check cannot see a guide inside a mod.
+
 ## Left to the builder
 
 - Module and file layout for the Python code and templates.

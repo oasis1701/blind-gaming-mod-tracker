@@ -54,6 +54,7 @@ def forum_links(topics):
 
 
 def mod_facts(view):
+    """The list items under a mod's heading, one fact each."""
     parts = ["For %s." % join_words(e(g) for g in view.games)]
     if view.last_commit:
         parts.append("Last commit %s." % time_tag(view.last_commit))
@@ -71,7 +72,10 @@ def mod_facts(view):
     else:
         parts.append("No release.")
     parts.append("Install steps found." if view.install_found else "Install steps not found in the README or docs.")
-    parts.append("Keys list found." if view.keys_found else "Keys list not found in the README or docs.")
+    if view.keys_in_mod:
+        parts.append("Keys list is inside the mod.")
+    else:
+        parts.append("Keys list found." if view.keys_found else "Keys list not found in the README or docs.")
     if view.mentions:
         parts.append("README mentions %s." % join_words(e(m) for m in view.mentions))
     if view.is_fork:
@@ -88,7 +92,7 @@ def mod_facts(view):
         parts.append('<a href="%s">Guide</a>.' % e(view.docs_link))
     if view.note:
         parts.append(e(view.note))
-    return " ".join(parts)
+    return "\n".join("<li>%s</li>" % part for part in parts)
 
 
 def sort_buttons(orders):
@@ -120,7 +124,7 @@ def page(title, header_html, nav_links, main_html, skip_text="Skip to the list o
 
 
 def article(key, rank_attrs, heading_html, facts_html):
-    return '<article data-key="%s"%s>\n<h2>%s</h2>\n<p>%s</p>\n</article>\n' % (e(key), rank_attrs, heading_html, facts_html)
+    return '<article data-key="%s"%s>\n<h2>%s</h2>\n<ul class="facts">\n%s\n</ul>\n</article>\n' % (e(key), rank_attrs, heading_html, facts_html)
 
 
 def rank_attributes(order_ranks, key):

@@ -66,6 +66,12 @@ class BuildViews(unittest.TestCase):
         self.assertEqual((v.is_fork, v.fork_of, v.archived, v.release_tag, v.prerelease), (True, "p/q", True, "v1", True))
         self.assertEqual((v.install_found, v.keys_found, v.mentions), (True, False, ["NVDA"]))
 
+    def test_keys_inside_the_mod_count_as_found(self):
+        (v,) = build_views([entry("o/r", keys="in the mod")], {"o/r": record(facts("o/r"))}, D(27))
+        self.assertEqual((v.keys_found, v.keys_in_mod), (True, True))
+        (plain,) = build_views([entry("o/r")], {"o/r": record(facts("o/r"))}, D(27))
+        self.assertEqual((plain.keys_found, plain.keys_in_mod), (False, False))
+
     def test_entries_without_facts_are_left_out(self):
         entries = [entry("a/b"), entry("c/d"), entry("e/f")]
         records = {"a/b": record(facts()), "c/d": {"facts": None, "last_confirmed": None, "missing_since": "2026-11-27"}}

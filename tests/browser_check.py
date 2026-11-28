@@ -77,8 +77,8 @@ def main():
             page.get_by_role("button", name="Sort by last commit").click()
             check("default order clears the query", "?" not in page.url, page.url)
 
-            first = page.locator("#mod-list article p").first.inner_text()
-            check("relative age follows the date", re.search(r"\d{4}, (\d+ \w+ ago|today|yesterday)", first) is not None, first)
+            first = page.locator("#mod-list article li").nth(1).inner_text()
+            check("relative age follows the date", re.search(r"^Last commit .*\d{4}, (\d+ \w+ ago|today|yesterday)", first) is not None, first)
 
             quiet = browser.new_context(java_script_enabled=False).new_page()
             quiet.goto(address)

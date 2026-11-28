@@ -26,6 +26,7 @@ class View:
     prerelease: bool
     install_found: bool
     keys_found: bool
+    keys_in_mod: bool
     mentions: list[str]
     is_fork: bool
     fork_of: str | None
@@ -100,7 +101,8 @@ def build_views(entries, records, today):
             release_date=facts.get("release_date"),
             prerelease=bool(facts.get("release_prerelease")),
             install_found=bool((docs.get("install") or {}).get("found")),
-            keys_found=bool((docs.get("keys") or {}).get("found")),
+            keys_found=bool(entry.keys) or bool((docs.get("keys") or {}).get("found")),
+            keys_in_mod=bool(entry.keys),
             mentions=list(facts.get("mentions") or []),
             is_fork=bool(facts.get("is_fork")),
             fork_of=facts.get("parent"),

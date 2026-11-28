@@ -89,6 +89,22 @@ class Index(unittest.TestCase):
         self.assertEqual([a["href"] for a in doc.attrs("link")], ["style.css"])
         self.assertNotIn("http", " ".join(a.get("src", "") for a in doc.all_attrs()))
 
+    def test_facts_are_a_list_with_one_item_per_fact(self):
+        v = view("o/r", forum=(1,), note="A note.")
+        doc = parse(render_index([v], NOW))
+        self.assertEqual(len(doc.attrs("ul", **{"class": "facts"})), 1)
+        nav_items = 2
+        self.assertEqual(doc.texts("li")[nav_items:], [
+            "For Example Game.", "Last commit 24 November 2026.", "No release.",
+            "Install steps not found in the README or docs.", "Keys list not found in the README or docs.",
+            "Forum topic.", "A note."])
+        self.assertEqual(doc.texts("p")[-1:], [""])   # the status message is the last paragraph, so articles hold none
+
+    def test_keys_inside_the_mod(self):
+        text = text_of(mod_facts(view("o/r", keys_found=True, keys_in_mod=True)))
+        self.assertIn("Keys list is inside the mod.", text)
+        self.assertNotIn("Keys list found", text)
+
     def test_one_mod_is_singular(self):
         self.assertIn("1 mod listed.", parse(render_index([view("a/one")], NOW)).all_text())
 

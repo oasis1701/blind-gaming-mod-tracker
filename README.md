@@ -23,7 +23,7 @@ forum = [12345]
 note = "Continues an earlier mod by another author."
 ```
 
-The name defaults to the repository name and the author defaults to the GitHub owner. `forum` holds AudioGames.net topic numbers. `branch` names a branch, for a mod whose work is not on the default branch. A mod that is not on GitHub uses `link` in place of `repo`, and then `name` and `author` are required.
+The name defaults to the repository name and the author defaults to the GitHub owner. `forum` holds AudioGames.net topic numbers. `branch` names a branch, for a mod whose work is not on the default branch. `keys = "in the mod"` says the keys list is inside the mod itself, so the page shows "Keys list is inside the mod" in place of what the check found. A mod that is not on GitHub uses `link` in place of `repo`, and then `name` and `author` are required.
 
 Commit and push. The job runs on every push that changes the list, and stops with a message naming the entry if the list breaks a rule.
 
