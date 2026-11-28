@@ -68,6 +68,22 @@ def record(facts, last_confirmed="2026-11-27", missing_since=None):
     return {"facts": facts, "last_confirmed": last_confirmed, "missing_since": missing_since}
 
 
+def view(key, **fields):
+    from tracker.ordering import View
+
+    owner, _, name = key.partition("/")
+    values = {
+        "key": key, "name": name or key, "author": owner if name else key, "games": ("Example Game",),
+        "url": "https://github.com/" + key, "last_commit": "2026-11-24T10:00:00Z",
+        "release_tag": None, "release_date": None, "prerelease": False,
+        "install_found": False, "keys_found": False, "mentions": [],
+        "is_fork": False, "fork_of": None, "archived": False, "note": None, "forum": (), "docs_link": None,
+        "stale_since": None, "missing_since": None,
+    }
+    values.update(fields)
+    return View(**values)
+
+
 class ScriptedGitHub:
     """graphql returns the scripted replies in order; rest looks the path up."""
 
