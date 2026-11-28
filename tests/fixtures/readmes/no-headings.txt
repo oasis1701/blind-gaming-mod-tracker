@@ -1,0 +1,5 @@
+This mod adds speech to Example Game so that blind players can follow the menus and the map.
+
+Installing it takes a minute. Copy the files from the release into the folder where the game lives and start the game as usual.
+
+Once in the game, press F1 to hear help, and press F1 twice to hear it again.

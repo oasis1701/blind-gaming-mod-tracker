@@ -11,6 +11,7 @@ asked again one repository at a time, so one slow repository does not fail its n
 import dataclasses
 import json
 
+from tracker.docscheck import guide_candidates
 from tracker.forks import own_work
 from tracker.github import LookupFailed
 
@@ -48,15 +49,6 @@ class Facts:
 class Outcome:
     status: str  # "ok", "missing" or "failed"
     facts: Facts | None
-
-
-def guide_candidates(docs_files):
-    """Stand-in until the documentation check picks guide files."""
-    try:
-        from tracker.docscheck import guide_candidates as pick
-    except ImportError:
-        return [path for path in docs_files if path.rsplit("/", 1)[-1].lower() in ("guide.md", "manual.md", "readme.md")][:3]
-    return pick(docs_files)
 
 
 def quote(text):
