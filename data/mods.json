@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T02:57:52Z",
+ "generated": "2026-11-28T14:11:47Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -84,13 +84,13 @@
     ],
     "is_archived": false,
     "is_fork": true,
-    "last_commit": "2026-11-26T12:41:02Z",
-    "last_commit_message": "Docs for public testers; forum post draft; clearer release notes",
+    "last_commit": "2026-11-28T11:14:41Z",
+    "last_commit_message": "Choosing whom to attack; scenario-end signal passes through; Clear La…",
     "mentions": [],
     "name_with_owner": "hasajaza/wesnoth",
-    "own_commits": 733,
+    "own_commits": 735,
     "parent": "wesnoth/wesnoth",
-    "parent_last_commit": "2026-11-27T15:56:48Z",
+    "parent_last_commit": "2026-11-28T12:12:50Z",
     "release_count": 1,
     "release_date": "2026-11-25T17:34:17Z",
     "release_prerelease": false,
