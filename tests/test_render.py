@@ -1,0 +1,108 @@
+import pathlib
+import tempfile
+import unittest
+
+from tests.fakes import NOW, view
+from tests.htmlcheck import parse, text_of
+from tracker.ordering import ORDERS
+from tracker.render import full_date, mod_facts, render_index, write_site
+
+
+class Facts(unittest.TestCase):
+    def test_full_date(self):
+        self.assertEqual(full_date("2026-11-04T10:00:00Z"), "4 November 2026")
+        self.assertEqual(full_date("2026-11-20"), "20 November 2026")
+
+    def test_facts_sentence_for_a_full_entry(self):
+        v = view("o/r", games=("Example Game",), last_commit="2026-11-24T10:00:00Z", release_tag="1.2", release_date="2026-11-10T09:00:00Z",
+                 install_found=True, keys_found=False, mentions=["NVDA", "JAWS"], is_fork=True, fork_of="other-owner/other-repo",
+                 forum=(12345,), docs_link="https://example.org/guide")
+        self.assertEqual(text_of(mod_facts(v)),
+            "For Example Game. Last commit 24 November 2026. Last release 1.2, 10 November 2026. Install steps found. "
+            "Keys list not found in the README or docs. README mentions NVDA and JAWS. Fork of other-owner/other-repo. Forum topic. Guide.")
+        self.assertIn('<time datetime="2026-11-24T10:00:00Z">24 November 2026</time>', mod_facts(v))
+        self.assertIn('href="https://forum.audiogames.net/topic/12345/"', mod_facts(v))
+        self.assertIn('href="https://example.org/guide"', mod_facts(v))
+
+    def test_facts_sentence_variants(self):
+        cases = [(dict(games=("A", "B", "C")), "For A, B and C."),
+                 (dict(games=("A", "B")), "For A and B."),
+                 (dict(release_tag=None, release_date=None), "No release."),
+                 (dict(release_tag="0.9", release_date="2026-11-24T00:00:00Z", prerelease=True), "Last release 0.9, 24 November 2026, pre-release."),
+                 (dict(last_commit=None), "Last commit not determined."),
+                 (dict(install_found=True, keys_found=True), "Install steps found. Keys list found."),
+                 (dict(install_found=False), "Install steps not found in the README or docs."),
+                 (dict(mentions=["NVDA"]), "README mentions NVDA."),
+                 (dict(mentions=["NVDA", "JAWS", "SAPI"]), "README mentions NVDA, JAWS and SAPI."),
+                 (dict(is_fork=True, fork_of=None), "Fork."),
+                 (dict(archived=True), "Archived by its owner."),
+                 (dict(stale_since="2026-11-20"), "Facts last confirmed on 20 November 2026."),
+                 (dict(missing_since="2026-11-25"), "Repository not found since 25 November 2026."),
+                 (dict(forum=(1, 2)), "Forum topic 1. Forum topic 2."),
+                 (dict(note="Continues an earlier mod."), "Continues an earlier mod.")]
+        for fields, expected in cases:
+            with self.subTest(expected):
+                self.assertIn(expected, text_of(mod_facts(view("o/r", **fields))))
+        plain = text_of(mod_facts(view("o/r", mentions=[])))
+        for absent in ("README mentions", "Fork", "Archived", "Forum", "Guide", "confirmed", "not found since"):
+            self.assertNotIn(absent, plain)
+
+
+class Index(unittest.TestCase):
+    def test_other_peoples_text_is_escaped(self):
+        v = view("o/r", name='Cook, Serve <3 & "more"', author="A<b>", games=("G <script>alert(1)</script>",),
+                 release_tag="<img src=x>", release_date="2026-11-24T00:00:00Z", note="5 > 4 & so on")
+        page = render_index([v], NOW)
+        self.assertNotIn("<script>alert", page)
+        self.assertNotIn("<img", page)
+        self.assertIn("Cook, Serve &lt;3 &amp; &quot;more&quot;, by A&lt;b&gt;", page)
+        self.assertIn("5 &gt; 4 &amp; so on", page)
+
+    def test_link_values_are_escaped(self):
+        v = view("o/r", url='https://github.com/o/r" onclick="x', docs_link="https://x.org/?a=1&b=2")
+        page = render_index([v], NOW)
+        self.assertNotIn('" onclick="x', page)
+        self.assertIn('href="https://x.org/?a=1&amp;b=2"', page)
+
+    def test_page_structure(self):
+        views = [view("a/one", name="One"), view("b/two", name="Two", last_commit="2026-11-01T00:00:00Z")]
+        doc = parse(render_index(views, NOW))
+        self.assertEqual(doc.attrs("html")[0]["lang"], "en")
+        self.assertEqual(doc.texts("h1"), ["Blind Gaming Mod Tracker"])
+        self.assertEqual(doc.texts("h2"), ["One, by a", "Two, by b"])
+        self.assertEqual(doc.texts("legend"), ["Sort order"])
+        self.assertEqual(doc.texts("button"), ["Sort by last commit", "Sort by last release", "Sort by name", "Sort by game", "Sort by documentation"])
+        self.assertEqual([b.get("data-order") for b in doc.attrs("button")], list(ORDERS))
+        self.assertEqual([b.get("aria-pressed") for b in doc.attrs("button")], ["true", "false", "false", "false", "false"])
+        self.assertEqual(len([a for a in doc.all_attrs() if "role" in a]), 1)
+        self.assertEqual(len([a for a in doc.all_attrs() if any(k.startswith("aria-") and k != "aria-pressed" for k in a)]), 0)
+        self.assertEqual(doc.attrs("p", id="sort-status")[0]["role"], "status")
+        self.assertIn("hidden", doc.attrs("fieldset", id="sort-buttons")[0])
+        self.assertEqual(len(doc.attrs("main", id="mods")), 1)
+        self.assertEqual(doc.attrs("a")[0]["href"], "#mods")
+        self.assertTrue(all(k in doc.attrs("article")[0] for k in ("data-key", "data-rank-commit", "data-rank-release", "data-rank-name", "data-rank-game", "data-rank-docs")))
+        self.assertEqual([a["data-rank-commit"] for a in doc.attrs("article")], ["0", "1"])
+        self.assertIn("2 mods listed. Facts refreshed", doc.all_text())
+        self.assertIn("27 November 2026 at 05:17 UTC", doc.all_text())
+        self.assertEqual([a["href"] for a in doc.attrs("a") if a["href"].endswith(".html")], ["elsewhere.html", "about.html"])
+        self.assertEqual([a["src"] for a in doc.attrs("script")], ["tracker.js"])
+        self.assertEqual([a["href"] for a in doc.attrs("link")], ["style.css"])
+        self.assertNotIn("http", " ".join(a.get("src", "") for a in doc.all_attrs()))
+
+    def test_one_mod_is_singular(self):
+        self.assertIn("1 mod listed.", parse(render_index([view("a/one")], NOW)).all_text())
+
+    def test_page_bytes_are_utf8_with_unix_endings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = pathlib.Path(folder) / "site"
+            write_site(tmp, {"index.html": render_index([view("o/r", name="Pokémon Access", games=("Покемон 🎮",))], NOW)})
+            data = (tmp / "index.html").read_bytes()
+            self.assertIn("Pokémon Access".encode("utf-8"), data)
+            self.assertIn("Покемон 🎮".encode("utf-8"), data)
+            self.assertNotIn(b"\r\n", data)
+            self.assertTrue((tmp / "style.css").exists())
+            self.assertNotIn(b"\r\n", (tmp / "style.css").read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,160 @@
+"""Writing the finished HTML pages.
+
+Every value from the list or from GitHub goes through html.escape, because names, tags and
+notes are other people's text and must appear as text, never as markup.
+"""
+
+import datetime
+import pathlib
+from html import escape
+
+from tracker.ordering import ORDERS, ranks
+
+SITE_FILES = pathlib.Path(__file__).parent / "site"
+TITLE = "Blind Gaming Mod Tracker"
+FORUM_TOPIC = "https://forum.audiogames.net/topic/%d/"
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+BUTTON_LABELS = {
+    "commit": "Sort by last commit",
+    "release": "Sort by last release",
+    "name": "Sort by name",
+    "game": "Sort by game",
+    "docs": "Sort by documentation",
+}
+INTRO = ("This page lists accessibility mods for mainstream games. For each mod it gives the last commit, "
+         "the last release, and whether install steps and a keys list were found in its documentation. "
+         "The facts come from GitHub and are refreshed every day.")
+
+
+def e(text):
+    return escape(str(text), quote=True)
+
+
+def full_date(iso):
+    day = datetime.date.fromisoformat(iso[:10])
+    return "%d %s %d" % (day.day, MONTHS[day.month - 1], day.year)
+
+
+def time_tag(iso):
+    return '<time datetime="%s">%s</time>' % (e(iso), e(full_date(iso)))
+
+
+def join_words(items):
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def forum_links(topics):
+    if len(topics) == 1:
+        return ['<a href="%s">Forum topic</a>.' % e(FORUM_TOPIC % topics[0])]
+    return ['<a href="%s">Forum topic %d</a>.' % (e(FORUM_TOPIC % t), position) for position, t in enumerate(topics, start=1)]
+
+
+def mod_facts(view):
+    parts = ["For %s." % join_words(e(g) for g in view.games)]
+    if view.last_commit:
+        parts.append("Last commit %s." % time_tag(view.last_commit))
+    else:
+        parts.append("Last commit not determined.")
+    if view.release_tag or view.release_date:
+        release = "Last release"
+        if view.release_tag:
+            release += " " + e(view.release_tag)
+        if view.release_date:
+            release += (", " if view.release_tag else " ") + time_tag(view.release_date)
+        if view.prerelease:
+            release += ", pre-release"
+        parts.append(release + ".")
+    else:
+        parts.append("No release.")
+    parts.append("Install steps found." if view.install_found else "Install steps not found in the README or docs.")
+    parts.append("Keys list found." if view.keys_found else "Keys list not found in the README or docs.")
+    if view.mentions:
+        parts.append("README mentions %s." % join_words(e(m) for m in view.mentions))
+    if view.is_fork:
+        parts.append("Fork of %s." % e(view.fork_of) if view.fork_of else "Fork.")
+    if view.archived:
+        parts.append("Archived by its owner.")
+    if view.missing_since:
+        parts.append("Repository not found since %s." % e(full_date(view.missing_since)))
+    if view.stale_since:
+        parts.append("Facts last confirmed on %s." % e(full_date(view.stale_since)))
+    if view.forum:
+        parts.extend(forum_links(view.forum))
+    if view.docs_link:
+        parts.append('<a href="%s">Guide</a>.' % e(view.docs_link))
+    if view.note:
+        parts.append(e(view.note))
+    return " ".join(parts)
+
+
+def sort_buttons(orders):
+    buttons = "\n".join(
+        '<button type="button" data-order="%s" aria-pressed="%s">%s</button>'
+        % (name, "true" if position == 0 else "false", BUTTON_LABELS[name])
+        for position, name in enumerate(orders))
+    return ('<fieldset id="sort-buttons" hidden>\n<legend>Sort order</legend>\n%s\n</fieldset>\n'
+            '<p id="sort-status" role="status"></p>\n' % buttons)
+
+
+def page(title, header_html, nav_links, main_html, skip_text="Skip to the list of mods", script=True):
+    nav = "\n".join('<li><a href="%s">%s</a></li>' % (e(href), e(text)) for href, text in nav_links)
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="color-scheme" content="light dark">\n'
+        "<title>%s</title>\n"
+        '<link rel="stylesheet" href="style.css">\n'
+        "</head>\n<body>\n"
+        '<a class="skip" href="#mods">%s</a>\n'
+        "<header>\n%s</header>\n"
+        "<nav>\n<ul>\n%s\n</ul>\n</nav>\n"
+        '<main id="mods">\n%s</main>\n'
+        "%s"
+        "</body>\n</html>\n"
+    ) % (e(title), e(skip_text), header_html, nav, main_html,
+         '<script src="tracker.js" defer></script>\n' if script else "")
+
+
+def article(key, rank_attrs, heading_html, facts_html):
+    return '<article data-key="%s"%s>\n<h2>%s</h2>\n<p>%s</p>\n</article>\n' % (e(key), rank_attrs, heading_html, facts_html)
+
+
+def rank_attributes(order_ranks, key):
+    return "".join(' data-rank-%s="%d"' % (name, order_ranks[name][key]) for name in order_ranks)
+
+
+def count_words(n, noun="mod"):
+    return "%d %s" % (n, noun if n == 1 else noun + "s")
+
+
+def render_index(views, generated):
+    order_ranks = ranks(views)
+    stamp = generated.astimezone(datetime.timezone.utc)
+    refreshed = '<time datetime="%s">%s at %s UTC</time>' % (
+        stamp.strftime("%Y-%m-%dT%H:%MZ"), full_date(stamp.date().isoformat()), stamp.strftime("%H:%M"))
+    header = "<h1>%s</h1>\n<p>%s</p>\n<p>%s listed. Facts refreshed %s.</p>\n" % (
+        e(TITLE), e(INTRO), count_words(len(views)), refreshed)
+    articles = "".join(
+        article(v.key, rank_attributes(order_ranks, v.key),
+                '<a href="%s">%s, by %s</a>' % (e(v.url), e(v.name), e(v.author)), mod_facts(v))
+        for v in views)
+    main = sort_buttons(ORDERS) + '<div id="mod-list">\n%s</div>\n' % articles
+    return page(TITLE, header, [("elsewhere.html", "Mods hosted elsewhere"), ("about.html", "About this tracker")], main)
+
+
+def write_site(out_dir, pages):
+    out_dir = pathlib.Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, text in pages.items():
+        with open(out_dir / name, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+    for name in ("style.css", "tracker.js"):
+        source = SITE_FILES / name
+        if source.exists():
+            text = source.read_text(encoding="utf-8").replace("\r\n", "\n")
+            with open(out_dir / name, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)

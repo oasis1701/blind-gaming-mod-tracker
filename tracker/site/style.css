@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light dark;
+  --text: #1a1a1a;
+  --background: #ffffff;
+  --muted: #4a4a4a;
+  --link: #0645ad;
+  --focus: #b35c00;
+  --line: #c8c8c8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ececec;
+    --background: #121212;
+    --muted: #c4c4c4;
+    --link: #8ab4f8;
+    --focus: #ffb454;
+    --line: #4a4a4a;
+  }
+}
+
+body {
+  margin: 0 auto;
+  padding: 1rem;
+  max-width: 50rem;
+  font-family: system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 0.2rem solid var(--focus);
+  outline-offset: 0.15rem;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+
+.skip:focus {
+  position: static;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+nav ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+nav li {
+  display: inline;
+  margin-right: 1.5rem;
+}
+
+fieldset {
+  border: 0.1rem solid var(--line);
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+button {
+  font: inherit;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0.3rem 0.7rem;
+  color: var(--text);
+  background: var(--background);
+  border: 0.1rem solid var(--muted);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  font-weight: bold;
+  border-width: 0.2rem;
+}
+
+article {
+  border-top: 0.1rem solid var(--line);
+  padding-top: 0.5rem;
+}
+
+h2 {
+  font-size: 1.25em;
+  margin: 0.5rem 0 0.25rem;
+}
+
+article p {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
