@@ -13,7 +13,7 @@ import json
 
 from tracker.docscheck import guide_candidates
 from tracker.forks import own_work, readable_message
-from tracker.github import LookupFailed
+from tracker.github import LookupFailed, NotFound
 
 BATCH = 5
 DOCS_DIRS = ("docs", "doc", "documentation", "guide", "guides", "manual", "help", "wiki")
@@ -34,6 +34,7 @@ class Facts:
     last_commit: str | None
     last_commit_message: str | None
     commit_branch: str | None
+    commit_count: int | None      # commits on commit_branch; None for a fork, which counts its own commits
     own_commits: int | None
     parent_last_commit: str | None
     release_tag: str | None
@@ -153,6 +154,7 @@ def base_facts(entry, node):
         last_commit=last_commit,
         last_commit_message=message,
         commit_branch=branch,
+        commit_count=None,
         own_commits=None,
         parent_last_commit=None,
         release_tag=tag,
@@ -186,6 +188,20 @@ def fetch_all(gh, entries, fork_work=own_work):
             readme_names[key] = pick_readme(top)
             docs_dirs[key] = [e["name"] for e in top if e.get("type") == "tree" and e["name"].lower() in DOCS_DIRS][:MAX_DOCS_DIRS]
 
+    def fail(key):
+        facts.pop(key, None)
+        outcomes[key] = Outcome("failed", None)
+
+    for key, f in list(facts.items()):
+        if f.is_fork and f.parent:
+            continue
+        try:
+            f.commit_count = gh.commit_count(f.name_with_owner, f.commit_branch)
+        except NotFound:
+            f.commit_count = None
+        except LookupFailed:
+            fail(key)
+
     for key, f in list(facts.items()):
         if not (f.is_fork and f.parent):
             continue
@@ -201,10 +217,6 @@ def fetch_all(gh, entries, fork_work=own_work):
             f.last_commit, f.commit_branch, f.own_commits = work.newest_own_commit, work.branch, work.own_commits
             f.last_commit_message = work.newest_own_message
             f.parent_last_commit = work.parent_last_commit
-
-    def fail(key):
-        facts.pop(key, None)
-        outcomes[key] = Outcome("failed", None)
 
     second_jobs = {}
     for key in facts:

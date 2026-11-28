@@ -12,12 +12,21 @@ BLOCK = re.compile(r'(\w+): repository\(owner: "([^"]*)", name: "([^"]*)"\)')
 class FakeGitHub:
     """Answers repository blocks from a dict keyed by lowercased owner/name."""
 
-    def __init__(self, repos, broken=(), alone_only=(), rest_replies=None):
+    def __init__(self, repos, broken=(), alone_only=(), rest_replies=None, counts=None, broken_counts=()):
         self.repos = {key.lower(): value for key, value in repos.items()}
         self.broken = {name.lower() for name in broken}
         self.alone_only = {name.lower() for name in alone_only}
         self.rest_replies = dict(rest_replies or {})
+        self.counts = {key.lower(): value for key, value in (counts or {}).items()}
+        self.broken_counts = {name.lower() for name in broken_counts}
         self.queries = []
+        self.count_calls = []
+
+    def commit_count(self, name_with_owner, branch):
+        self.count_calls.append((name_with_owner, branch))
+        if name_with_owner.lower() in self.broken_counts:
+            raise LookupFailed("count failed")
+        return self.counts.get(name_with_owner.lower(), 1)
 
     def graphql(self, query):
         self.queries.append(query)
@@ -51,7 +60,7 @@ def facts(name="a/b", **changes):
     """A stored facts dict with plain defaults."""
     result = {
         "name_with_owner": name, "description": "", "is_fork": False, "parent": None, "is_archived": False,
-        "last_commit": "2026-11-24T10:00:00Z", "last_commit_message": None, "commit_branch": "main", "own_commits": None, "parent_last_commit": None,
+        "last_commit": "2026-11-24T10:00:00Z", "last_commit_message": None, "commit_branch": "main", "commit_count": None, "own_commits": None, "parent_last_commit": None,
         "release_tag": None, "release_date": None, "release_prerelease": False, "release_count": 0,
         "top_level": [], "docs_files": [],
         "docs": {"install": {"found": False, "source": ""}, "keys": {"found": False, "source": ""}},
@@ -77,6 +86,7 @@ def view(key, **fields):
         "url": "https://github.com/" + key, "last_commit": "2026-11-24T10:00:00Z",
         "release_tag": None, "release_date": None, "prerelease": False,
         "install_found": False, "keys_found": False, "keys_in_mod": False, "commit_message": None,
+        "description": "", "commit_count": None, "own_commits": None,
         "is_fork": False, "fork_of": None, "archived": False, "note": None, "docs_link": None,
         "stale_since": None, "missing_since": None,
     }

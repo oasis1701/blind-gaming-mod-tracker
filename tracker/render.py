@@ -12,7 +12,6 @@ from tracker.ordering import ORDERS, ranks
 
 SITE_FILES = pathlib.Path(__file__).parent / "site"
 TITLE = "Blind Gaming Mod Tracker"
-MESSAGE_LIMIT = 120
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
 BUTTON_LABELS = {
@@ -47,26 +46,35 @@ def join_words(items):
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def short_message(message):
-    """A commit message's first line, cut at a word near MESSAGE_LIMIT characters, without a closing full stop."""
-    text = " ".join(message.split()).rstrip(".")
-    if len(text) > MESSAGE_LIMIT:
-        cut = text[:MESSAGE_LIMIT - 1]
-        if " " in cut:
-            cut = cut.rsplit(" ", 1)[0]
-        text = cut.rstrip(" ,;:.") + "…"
-    return text
+def sentence(text):
+    """Other people's text as one escaped sentence, with a full stop unless it already ends a sentence."""
+    text = " ".join((text or "").split())
+    if not text:
+        return ""
+    return e(text) if text.endswith((".", "!", "?", "…")) else e(text) + "."
+
+
+def commit_count_item(view):
+    if view.is_fork and view.own_commits:
+        return "%s of its own." % count_words(view.own_commits, "commit")
+    if not view.is_fork and view.commit_count is not None:
+        return "%s." % count_words(view.commit_count, "commit")
+    return None
 
 
 def mod_facts(view):
     """The list items under a mod's heading, one fact each."""
     parts = ["For %s." % join_words(e(g) for g in view.games)]
+    if sentence(view.description):
+        parts.append("Description: " + sentence(view.description))
     if view.last_commit:
         parts.append("Last commit %s." % time_tag(view.last_commit))
     else:
         parts.append("Last commit not determined.")
-    if view.last_commit and view.commit_message and short_message(view.commit_message):
-        parts.append("Last commit message: %s." % e(short_message(view.commit_message)))
+    if view.last_commit and sentence(view.commit_message):
+        parts.append("Last commit message: " + sentence(view.commit_message))
+    if commit_count_item(view):
+        parts.append(commit_count_item(view))
     if view.release_tag or view.release_date:
         release = "Last release"
         if view.release_tag:
@@ -135,7 +143,7 @@ def rank_attributes(order_ranks, key):
 
 
 def count_words(n, noun="mod"):
-    return "%d %s" % (n, noun if n == 1 else noun + "s")
+    return "{:,} {}".format(n, noun if n == 1 else noun + "s")
 
 
 def render_index(views, generated):

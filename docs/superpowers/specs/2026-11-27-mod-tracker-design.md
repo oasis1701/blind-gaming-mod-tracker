@@ -392,7 +392,9 @@ The owner tested the live page with NVDA on 28 November 2026. These changes foll
 - Keys list inside the mod. A `repo` entry can carry `keys = "in the mod"` for a mod whose keys list is inside the mod itself, as with the owner's MSFS Blind Assist. The page then says "Keys list is inside the mod", and the documentation sort counts the keys list as found. The about page says that the check cannot see a guide inside a mod.
 - No forum links. The pages show no AudioGames.net forum topic links. The `forum` numbers stay in `mods.toml` for the owner's own use.
 - No screen reader mentions. The page no longer says which screen readers a README mentions. The data file still records them.
-- Last commit message. Under the last commit date, the page shows the first line of that commit's message, cut near 120 characters. For a pull request merge it shows the pull request's title, which GitHub stores on the next line of the message. For a fork it is the message of the newest commit of the fork's own.
+- Last commit message. Under the last commit date, the page shows the whole first line of that commit's message. For a pull request merge it shows the pull request's title, which GitHub stores on the next line of the message. For a fork it is the message of the newest commit of the fork's own.
+- Description. The page shows the repository's description as its owner wrote it on GitHub, right after the games. A fork often keeps its parent's description, and the entry's `note` can say more.
+- Commit count. The page shows the number of commits on the branch it reports, such as "7,121 commits". For a fork it shows the commits of its own, such as "733 commits of its own", and nothing when none were found. The count comes from one small REST request per repository, which lists commits one per page and reads the number of the last page. GraphQL is still never asked for commit counts, because that caused timeouts in the trial. A count that fails makes the whole lookup count as failed, so the last good facts are kept.
 
 ## Left to the builder
 

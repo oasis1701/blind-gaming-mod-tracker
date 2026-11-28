@@ -47,6 +47,35 @@ class Rest(unittest.TestCase):
         with self.assertRaises(NotFound):
             GitHub("t", send=reply(404, {"message": "Not Found"}), sleep=no_sleep).rest("repos/a/b")
 
+    def test_commit_count_reads_the_last_page_number(self):
+        seen = []
+        link = ('<https://api.github.com/repositories/1/commits?sha=main&per_page=1&page=2>; rel="next", '
+                '<https://api.github.com/repositories/1/commits?sha=main&per_page=1&page=412>; rel="last"')
+
+        def send(request, timeout):
+            seen.append(request.full_url)
+            return (200, b'[{"sha": "x"}]', {"Link": link})
+
+        self.assertEqual(GitHub("t", send=send, sleep=no_sleep).commit_count("o/r", "main"), 412)
+        self.assertEqual(seen, ["https://api.github.com/repos/o/r/commits?sha=main&per_page=1"])
+
+    def test_commit_count_of_one_page(self):
+        self.assertEqual(GitHub("t", send=reply(200, [{"sha": "x"}]), sleep=no_sleep).commit_count("o/r", "main"), 1)
+
+    def test_commit_count_of_an_empty_repository(self):
+        self.assertEqual(GitHub("t", send=reply(409, {"message": "Git Repository is empty."}), sleep=no_sleep).commit_count("o/r", "main"), 0)
+        self.assertEqual(GitHub("t", send=reply(500, {}), sleep=no_sleep).commit_count("o/r", None), 0)
+
+    def test_commit_count_quotes_the_branch(self):
+        seen = []
+
+        def send(request, timeout):
+            seen.append(request.full_url)
+            return (200, b"[]")
+
+        GitHub("t", send=send, sleep=no_sleep).commit_count("o/r", "feature/a b")
+        self.assertEqual(seen, ["https://api.github.com/repos/o/r/commits?sha=feature%2Fa%20b&per_page=1"])
+
     def test_sends_token_and_agent(self):
         seen = {}
 

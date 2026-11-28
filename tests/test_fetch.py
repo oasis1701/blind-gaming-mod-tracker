@@ -27,7 +27,7 @@ def node(**changes):
 
 
 def fetch_one(reply, branch=None, fork_work=None):
-    fake = FakeGitHub({"example-owner/example-mod": reply})
+    fake = FakeGitHub({"example-owner/example-mod": reply}, counts={"example-owner/example-mod": 412})
     out = fetch_all(fake, [entry("example-owner/example-mod", branch=branch)], fork_work=fork_work or own_work)
     return out["example-owner/example-mod"]
 
@@ -48,6 +48,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual((facts.is_fork, facts.parent, facts.is_archived, facts.own_commits), (False, None, False, None))
         self.assertEqual((facts.last_commit, facts.commit_branch), ("2026-11-24T10:00:00Z", "main"))
         self.assertEqual(facts.last_commit_message, "Fix menus")
+        self.assertEqual(facts.commit_count, 412)
         self.assertIn("messageHeadline", fake_query(node()))
         self.assertEqual(facts.top_level, ["readme.txt", "README.md", "docs", "src"])
         self.assertEqual(facts.readme, "# Example\n## Installation\n")
@@ -83,6 +84,15 @@ class Fetch(unittest.TestCase):
     def test_named_branch_replaces_default(self):
         facts = fetch_one(node(named={"target": {"committedDate": "2026-11-26T08:00:00Z", "messageHeadline": "Dev work"}}), branch="dev").facts
         self.assertEqual((facts.last_commit, facts.commit_branch, facts.last_commit_message), ("2026-11-26T08:00:00Z", "dev", "Dev work"))
+
+    def test_commits_are_counted_on_the_shown_branch(self):
+        fake = FakeGitHub({"o/r": node(nameWithOwner="O/R", named={"target": {"committedDate": "2026-11-26T08:00:00Z"}})})
+        fetch_all(fake, [entry("o/r", branch="dev")])
+        self.assertEqual(fake.count_calls, [("O/R", "dev")])
+
+    def test_a_count_that_fails_is_a_failed_lookup(self):
+        out = fetch_all(FakeGitHub({"o/r": node(nameWithOwner="o/r")}, broken_counts={"o/r"}), [entry("o/r")])
+        self.assertEqual(out["o/r"].status, "failed")
 
     def test_named_branch_is_used_for_files(self):
         fake = FakeGitHub({"example-owner/example-mod": node(named={"target": {"committedDate": "2026-11-26T08:00:00Z"}})})
@@ -123,6 +133,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual((facts.parent, facts.last_commit, facts.commit_branch, facts.own_commits), ("p/q", "2026-10-30T00:00:00Z", "accessibility", 54))
         self.assertEqual(facts.parent_last_commit, "2026-11-25T00:00:00Z")
         self.assertEqual(facts.last_commit_message, "Own work")
+        self.assertIsNone(facts.commit_count)
 
     def test_fork_with_no_own_commits(self):
         facts = fetch_one(node(isFork=True, parent={"nameWithOwner": "p/q"}), fork_work=lambda *a: None).facts
@@ -138,7 +149,7 @@ class Fetch(unittest.TestCase):
 
     def test_fork_whose_parent_is_gone(self):
         facts = fetch_one(node(isFork=True, parent=None)).facts
-        self.assertEqual((facts.is_fork, facts.parent, facts.last_commit), (True, None, "2026-11-24T10:00:00Z"))
+        self.assertEqual((facts.is_fork, facts.parent, facts.last_commit, facts.commit_count), (True, None, "2026-11-24T10:00:00Z", 412))
 
 
 if __name__ == "__main__":

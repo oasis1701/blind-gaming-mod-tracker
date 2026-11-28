@@ -15,22 +15,23 @@ class Facts(unittest.TestCase):
         self.assertEqual(full_date("2026-11-20"), "20 November 2026")
 
     def test_facts_sentence_for_a_full_entry(self):
-        v = view("o/r", games=("Example Game",), last_commit="2026-11-24T10:00:00Z", commit_message="Add the map reader",
+        v = view("o/r", games=("Example Game",), description="Speaks the map", own_commits=733,
+                 last_commit="2026-11-24T10:00:00Z", commit_message="Add the map reader",
                  release_tag="1.2", release_date="2026-11-10T09:00:00Z",
                  install_found=True, keys_found=False, is_fork=True, fork_of="other-owner/other-repo",
                  docs_link="https://example.org/guide")
         self.assertEqual(text_of(mod_facts(v)),
-            "For Example Game. Last commit 24 November 2026. Last commit message: Add the map reader. "
+            "For Example Game. Description: Speaks the map. Last commit 24 November 2026. Last commit message: Add the map reader. "
+            "733 commits of its own. "
             "Last release 1.2, 10 November 2026. Install steps found. "
             "Keys list not found in the README or docs. Fork of other-owner/other-repo. Guide.")
         self.assertIn('<time datetime="2026-11-24T10:00:00Z">24 November 2026</time>', mod_facts(v))
         self.assertIn('href="https://example.org/guide"', mod_facts(v))
 
-    def test_long_commit_message_is_shortened(self):
-        items = [text_of(item) for item in re.findall(r"<li>(.*?)</li>", mod_facts(view("o/r", commit_message="word " * 60)))]
+    def test_long_commit_message_is_shown_whole(self):
+        items = [text_of(item) for item in re.findall(r"<li>(.*?)</li>", mod_facts(view("o/r", commit_message=" ".join(["word"] * 60))))]
         (message,) = [item[len("Last commit message: "):] for item in items if item.startswith("Last commit message: ")]
-        self.assertTrue(message.endswith("…."), message)
-        self.assertLessEqual(len(message), 125)
+        self.assertEqual(message, " ".join(["word"] * 60) + ".")
 
     def test_facts_sentence_variants(self):
         cases = [(dict(games=("A", "B", "C")), "For A, B and C."),
@@ -41,6 +42,13 @@ class Facts(unittest.TestCase):
                  (dict(install_found=True, keys_found=True), "Install steps found. Keys list found."),
                  (dict(install_found=False), "Install steps not found in the README or docs."),
                  (dict(commit_message="Fix the menus."), "Last commit message: Fix the menus."),
+                 (dict(commit_message="It works!"), "Last commit message: It works! "),
+                 (dict(description="Makes the game talk!"), "Description: Makes the game talk! "),
+                 (dict(description="Makes the game talk"), "Description: Makes the game talk."),
+                 (dict(commit_count=1), "1 commit."),
+                 (dict(commit_count=412), "412 commits."),
+                 (dict(commit_count=7121), "7,121 commits."),
+                 (dict(is_fork=True, own_commits=5, commit_count=999), "5 commits of its own."),
                  (dict(is_fork=True, fork_of=None), "Fork."),
                  (dict(archived=True), "Archived by its owner."),
                  (dict(stale_since="2026-11-20"), "Facts last confirmed on 20 November 2026."),
@@ -50,7 +58,7 @@ class Facts(unittest.TestCase):
             with self.subTest(expected):
                 self.assertIn(expected, text_of(mod_facts(view("o/r", **fields))))
         plain = text_of(mod_facts(view("o/r")))
-        for absent in ("message", "Fork", "Archived", "Guide", "confirmed", "not found since"):
+        for absent in ("message", "Description", "commit.", "commits", "Fork", "Archived", "Guide", "confirmed", "not found since"):
             self.assertNotIn(absent, plain)
 
 

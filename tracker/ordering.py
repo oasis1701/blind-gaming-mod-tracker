@@ -20,8 +20,11 @@ class View:
     author: str
     games: tuple[str, ...]
     url: str
+    description: str
     last_commit: str | None
     commit_message: str | None
+    commit_count: int | None
+    own_commits: int | None
     release_tag: str | None
     release_date: str | None
     prerelease: bool
@@ -97,6 +100,9 @@ def build_views(entries, records, today):
             url="https://github.com/" + current,
             last_commit=facts.get("last_commit"),
             commit_message=facts.get("last_commit_message"),
+            description=facts.get("description") or "",
+            commit_count=facts.get("commit_count"),
+            own_commits=facts.get("own_commits"),
             release_tag=facts.get("release_tag"),
             release_date=facts.get("release_date"),
             prerelease=bool(facts.get("release_prerelease")),

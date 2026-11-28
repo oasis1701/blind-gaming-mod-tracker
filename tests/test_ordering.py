@@ -59,11 +59,12 @@ class BuildViews(unittest.TestCase):
     def test_list_fields_reach_the_view(self):
         stored = facts("o/r", is_fork=True, parent="p/q", is_archived=True, release_tag="v1", release_date="2026-11-01T00:00:00Z",
                        release_prerelease=True, mentions=["NVDA"], last_commit_message="Fix menus",
+                       description="Speaks menus", commit_count=None, own_commits=54,
                        docs={"install": {"found": True, "source": "README heading"}, "keys": {"found": False, "source": ""}})
         e = entry("o/r", games=("A", "B"), name="Mod", author="Me", forum=(5,), note="A note.", docs="https://x.org/")
         (v,) = build_views([e], {"o/r": record(stored)}, D(27))
         self.assertEqual((v.name, v.author, v.games, v.note, v.docs_link), ("Mod", "Me", ("A", "B"), "A note.", "https://x.org/"))
-        self.assertEqual(v.commit_message, "Fix menus")
+        self.assertEqual((v.commit_message, v.description, v.commit_count, v.own_commits), ("Fix menus", "Speaks menus", None, 54))
         self.assertEqual((v.is_fork, v.fork_of, v.archived, v.release_tag, v.prerelease), (True, "p/q", True, "v1", True))
         self.assertEqual((v.install_found, v.keys_found), (True, False))
 
