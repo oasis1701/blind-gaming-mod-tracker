@@ -7,6 +7,7 @@ import unittest.mock
 from tests.fakes import NOW, FakeGitHub
 from tests.test_fetch import node
 from tracker.build import run_build
+from tracker.github import LookupFailed
 
 LIST = '[[mod]]\nrepo = "a/one"\ngames = ["First Game"]\n\n[[mod]]\nrepo = "b/two"\ngames = ["Second Game"]\n'
 README = {"text": "## Installation\nWorks with NVDA.\n"}
@@ -50,6 +51,24 @@ class Build(unittest.TestCase):
         data = self.report.read_bytes()
         self.assertTrue(data.startswith(b"# Tracker report\n\nRun of 27 November 2026 at 05:17 UTC. 2 mods in the list."))
         self.assertNotIn(b"\r\n", data)
+
+    def test_suggestions_that_fail_do_not_fail_the_run(self):
+        fake = two_repos()
+        answer = fake.graphql
+
+        def graphql(query):
+            if "repositoryOwner" in query:
+                raise LookupFailed("timeout")
+            return answer(query)
+
+        fake.graphql = graphql
+        self.assertEqual(self.build(gh=fake), 0)
+        self.assertIn("Suggestions could not be checked this run.", self.report.read_text(encoding="utf-8"))
+
+    def test_ignored_file_that_is_broken_stops_the_run(self):
+        (self.list_path.parent / "ignored.toml").write_text('ignored = "a/b"\n', encoding="utf-8")
+        self.assertEqual(self.build(), 2)
+        self.assertFalse(self.out.exists())
 
     def test_local_build_does_not_touch_data(self):
         self.assertEqual(self.build(write_data=False), 0)

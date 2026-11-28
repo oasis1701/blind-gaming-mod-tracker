@@ -8,11 +8,12 @@ from pathlib import Path
 
 from tracker.docscheck import check_docs, mentions
 from tracker.fetch import fetch_all
-from tracker.github import GitHub, get_token
+from tracker.github import GitHub, LookupFailed, get_token
 from tracker.modlist import ListError, load_list
 from tracker.ordering import build_views
 from tracker.report import render_report
 from tracker.render import render_about, render_elsewhere, render_index, write_site
+from tracker.suggest import find_suggestions, load_ignored
 from tracker.store import RunFailed, load_generated, load_store, merge, save_store
 
 LEFT_OUT = ("readme", "guide_texts")
@@ -39,6 +40,7 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
     today = now.astimezone(datetime.timezone.utc).date()
     try:
         entries = load_list(Path(list_path))
+        ignored = load_ignored(Path(list_path).parent / "ignored.toml")
     except ListError as error:
         print(error, file=sys.stderr)
         return 2
@@ -64,6 +66,12 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
             return 3
         print("%d mods looked up. %d failed, %d not found." % (summary.total, len(summary.failed), len(summary.missing)))
         generated = now
+        suggestions = []
+        if write_data:
+            try:
+                suggestions = find_suggestions(gh, records, ignored, today)
+            except LookupFailed:
+                suggestions = None
 
     # Every page is rendered in memory before anything is written.
     views = build_views(entries, records, today)
@@ -76,7 +84,6 @@ def run_build(list_path, data_path, out_dir, report_path, offline, write_data, g
     write_site(Path(out_dir), pages)
     if write_data and not offline:
         save_store(Path(data_path), records, iso_minute(generated))
-        suggestions = []
         with open(report_path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(render_report(summary, records, suggestions, generated))
     return 0
