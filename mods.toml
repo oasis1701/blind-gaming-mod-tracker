@@ -1,0 +1,23 @@
+[[mod]]
+repo = "oasis1701/msfs-blind-assist"
+games = ["Microsoft Flight Simulator 2020", "Microsoft Flight Simulator 2024"]
+forum = [59077]
+
+[[mod]]
+repo = "nuive/pokemon-access"
+games = ["Pokemon Red, Blue and Yellow", "Pokemon Gold, Silver and Crystal", "Pokemon Emerald", "Pokemon FireRed and LeafGreen"]
+forum = [37774]
+
+[[mod]]
+repo = "khanshoaib3/stardew-access"
+games = ["Stardew Valley"]
+
+[[mod]]
+repo = "hasajaza/wesnoth"
+games = ["The Battle for Wesnoth"]
+forum = [61106]
+
+[[mod]]
+repo = "CG8516/PvZA11y"
+games = ["Plants vs. Zombies"]
+forum = [50364]

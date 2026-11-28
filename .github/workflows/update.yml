@@ -1,0 +1,37 @@
+name: Update tracker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mods.toml", "ignored.toml", "tracker/**", "tests/**", ".github/workflows/update.yml"]
+concurrency:
+  group: update-tracker
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 --version
+      - run: python3 -m unittest discover -s tests -t .
+      - run: python3 -m tracker probe --out _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TRACKER_TOKEN: ${{ secrets.TRACKER_TOKEN }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

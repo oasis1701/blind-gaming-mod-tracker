@@ -1,0 +1,1 @@
+"""Blind Gaming Mod Tracker."""
