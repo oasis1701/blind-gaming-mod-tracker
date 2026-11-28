@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T02:24:46Z",
+ "generated": "2026-11-28T02:32:32Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -19,6 +19,7 @@
     "is_archived": false,
     "is_fork": false,
     "last_commit": "2024-07-27T07:50:31Z",
+    "last_commit_message": "Vietnamese language translation",
     "mentions": [
      "NVDA",
      "JAWS",
@@ -82,6 +83,7 @@
     "is_archived": false,
     "is_fork": true,
     "last_commit": "2026-11-26T12:41:02Z",
+    "last_commit_message": "Docs for public testers; forum post draft; clearer release notes",
     "mentions": [],
     "name_with_owner": "hasajaza/wesnoth",
     "own_commits": 733,
@@ -167,6 +169,7 @@
     "is_archived": false,
     "is_fork": false,
     "last_commit": "2026-09-22T07:31:52Z",
+    "last_commit_message": "docs: Added changelogs from #552 to latest.md",
     "mentions": [],
     "name_with_owner": "stardew-access/stardew-access",
     "own_commits": null,
@@ -218,6 +221,7 @@
     "is_archived": false,
     "is_fork": false,
     "last_commit": "2022-11-18T03:29:57Z",
+    "last_commit_message": "Updated to version 3.1.0. Added compatibility for Pokémon Emerald",
     "mentions": [
      "NVDA"
     ],
@@ -325,6 +329,7 @@
     "is_archived": false,
     "is_fork": false,
     "last_commit": "2026-11-27T21:38:26Z",
+    "last_commit_message": "Taxi: a route between cleared taxiways that never meet no longer detours over an uncleared link and back (KEWR A11, A12)",
     "mentions": [],
     "name_with_owner": "oasis1701/msfs-blind-assist",
     "own_commits": null,
