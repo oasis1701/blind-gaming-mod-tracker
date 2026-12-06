@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T14:21:15Z",
+ "generated": "2026-12-06T14:24:51Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -60,7 +60,7 @@
      "readme.txt"
     ]
    },
-   "last_confirmed": "2026-12-05",
+   "last_confirmed": "2026-12-06",
    "missing_since": null
   },
   "hasajaza/wesnoth": {
@@ -142,7 +142,7 @@
      "wml_test_schedule"
     ]
    },
-   "last_confirmed": "2026-12-05",
+   "last_confirmed": "2026-12-06",
    "missing_since": null
   },
   "khanshoaib3/stardew-access": {
@@ -203,7 +203,7 @@
      "stardew-access"
     ]
    },
-   "last_confirmed": "2026-12-05",
+   "last_confirmed": "2026-12-06",
    "missing_since": null
   },
   "nuive/pokemon-access": {
@@ -254,13 +254,13 @@
      "win-controls.lua"
     ]
    },
-   "last_confirmed": "2026-12-05",
+   "last_confirmed": "2026-12-06",
    "missing_since": null
   },
   "oasis1701/msfs-blind-assist": {
    "facts": {
     "commit_branch": "main",
-    "commit_count": 7360,
+    "commit_count": 7386,
     "description": "Accessible windows application allowing totally blind aviation enthusiasts to hear and fly supported aircraft in MSFS2020 and MSFS2024",
     "docs": {
      "install": {
@@ -333,8 +333,8 @@
     ],
     "is_archived": false,
     "is_fork": false,
-    "last_commit": "2026-12-01T20:32:20Z",
-    "last_commit_message": "refactor(displays): the 757's display monitor moves to shared names in Services/WasmMemory",
+    "last_commit": "2026-12-06T13:23:32Z",
+    "last_commit_message": "…0e5516",
     "mentions": [
      "NVDA",
      "JAWS",
@@ -374,7 +374,7 @@
      "tools"
     ]
    },
-   "last_confirmed": "2026-12-05",
+   "last_confirmed": "2026-12-06",
    "missing_since": null
   }
  }
