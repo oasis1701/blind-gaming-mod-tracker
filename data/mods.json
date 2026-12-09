@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T16:43:02Z",
+ "generated": "2026-12-09T18:57:04Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -60,7 +60,7 @@
      "readme.txt"
     ]
    },
-   "last_confirmed": "2026-12-08",
+   "last_confirmed": "2026-12-09",
    "missing_since": null
   },
   "hasajaza/wesnoth": {
@@ -90,7 +90,7 @@
     "name_with_owner": "hasajaza/wesnoth",
     "own_commits": 738,
     "parent": "wesnoth/wesnoth",
-    "parent_last_commit": "2026-12-08T09:17:16Z",
+    "parent_last_commit": "2026-12-09T13:27:45Z",
     "release_count": 1,
     "release_date": "2026-11-25T17:34:17Z",
     "release_prerelease": false,
@@ -142,7 +142,7 @@
      "wml_test_schedule"
     ]
    },
-   "last_confirmed": "2026-12-08",
+   "last_confirmed": "2026-12-09",
    "missing_since": null
   },
   "khanshoaib3/stardew-access": {
@@ -203,7 +203,7 @@
      "stardew-access"
     ]
    },
-   "last_confirmed": "2026-12-08",
+   "last_confirmed": "2026-12-09",
    "missing_since": null
   },
   "nuive/pokemon-access": {
@@ -254,13 +254,13 @@
      "win-controls.lua"
     ]
    },
-   "last_confirmed": "2026-12-08",
+   "last_confirmed": "2026-12-09",
    "missing_since": null
   },
   "oasis1701/msfs-blind-assist": {
    "facts": {
     "commit_branch": "main",
-    "commit_count": 7408,
+    "commit_count": 7425,
     "description": "Accessible windows application allowing totally blind aviation enthusiasts to hear and fly supported aircraft in MSFS2020 and MSFS2024",
     "docs": {
      "install": {
@@ -333,8 +333,8 @@
     ],
     "is_archived": false,
     "is_fork": false,
-    "last_commit": "2026-12-07T20:50:10Z",
-    "last_commit_message": "Fenix: warn when the MobiFlight module is missing, and never drop a repeated L:var write",
+    "last_commit": "2026-12-09T14:23:57Z",
+    "last_commit_message": "…cking-8e4df1",
     "mentions": [
      "NVDA",
      "JAWS",
@@ -374,7 +374,7 @@
      "tools"
     ]
    },
-   "last_confirmed": "2026-12-08",
+   "last_confirmed": "2026-12-09",
    "missing_since": null
   }
  }
