@@ -1,6 +1,6 @@
 # Tracker report
 
-Run of 13 December 2026 at 19:55 UTC. 5 mods in the list.
+Run of 14 December 2026 at 22:37 UTC. 5 mods in the list.
 
 ## Repositories that moved
 
@@ -14,7 +14,6 @@ Run of 13 December 2026 at 19:55 UTC. 5 mods in the list.
 
 - hasajaza/ITBAccess. Screen reader accessibility mod for Into the Breach (ITB Mod Loader, Lua + Windows speech companion). Created 4 December 2026.
 - hasajaza/RemnantsOfThePrecursorsAccess. Created 3 December 2026.
-- oasis1701/poe2-access. Fork of Ali-Bueno/poe2-access. Created 25 November 2026.
 - hasajaza/WesnothAccess. Screen reader accessibility for The Battle for Wesnoth. Created 24 November 2026.
 - hasajaza/endless-sky. Fork of endless-sky/endless-sky. Space exploration, trading, and combat game. Created 23 November 2026.
 - oasis1701/neural-dsp-plugins-accessibility. NVDA add-on that makes the Neural DSP Archetype Petrucci X and Archetype Nolly X plug-ins usable with a screen reader. Created 12 November 2026.
