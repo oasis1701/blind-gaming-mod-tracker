@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T01:10:05Z",
+ "generated": "2026-12-16T15:57:51Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -90,7 +90,7 @@
     "name_with_owner": "hasajaza/wesnoth",
     "own_commits": 738,
     "parent": "wesnoth/wesnoth",
-    "parent_last_commit": "2026-12-15T20:27:13Z",
+    "parent_last_commit": "2026-12-16T08:18:56Z",
     "release_count": 1,
     "release_date": "2026-11-25T17:34:17Z",
     "release_prerelease": false,
