@@ -1,6 +1,6 @@
 # Tracker report
 
-Run of 17 December 2026 at 11:40 UTC. 5 mods in the list.
+Run of 18 December 2026 at 11:17 UTC. 5 mods in the list.
 
 ## Repositories that moved
 
@@ -8,12 +8,13 @@ Run of 17 December 2026 at 11:40 UTC. 5 mods in the list.
 
 ## Forks
 
-- hasajaza/wesnoth, fork of wesnoth/wesnoth. Branch wesnoth-access. 738 commits of its own. 1 release. Newest own commit 4 December 2026. Parent's newest commit 16 December 2026.
+- hasajaza/wesnoth, fork of wesnoth/wesnoth. Branch wesnoth-access. 738 commits of its own. 1 release. Newest own commit 4 December 2026. Parent's newest commit 18 December 2026.
 
 ## Suggestions
 
 - hasajaza/ITBAccess. Screen reader accessibility mod for Into the Breach (ITB Mod Loader, Lua + Windows speech companion). Created 4 December 2026.
 - hasajaza/RemnantsOfThePrecursorsAccess. Created 3 December 2026.
+- oasis1701/poe2-access. Fork of Ali-Bueno/poe2-access. Created 25 November 2026.
 - hasajaza/WesnothAccess. Screen reader accessibility for The Battle for Wesnoth. Created 24 November 2026.
 - hasajaza/endless-sky. Fork of endless-sky/endless-sky. Space exploration, trading, and combat game. Created 23 November 2026.
 - oasis1701/neural-dsp-plugins-accessibility. NVDA add-on that makes the Neural DSP Archetype Petrucci X and Archetype Nolly X plug-ins usable with a screen reader. Created 12 November 2026.
