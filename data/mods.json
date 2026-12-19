@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T11:17:51Z",
+ "generated": "2026-12-19T10:45:41Z",
  "mods": {
   "cg8516/pvza11y": {
    "facts": {
@@ -60,7 +60,7 @@
      "readme.txt"
     ]
    },
-   "last_confirmed": "2026-12-18",
+   "last_confirmed": "2026-12-19",
    "missing_since": null
   },
   "hasajaza/wesnoth": {
@@ -90,7 +90,7 @@
     "name_with_owner": "hasajaza/wesnoth",
     "own_commits": 738,
     "parent": "wesnoth/wesnoth",
-    "parent_last_commit": "2026-12-18T01:45:42Z",
+    "parent_last_commit": "2026-12-19T05:03:36Z",
     "release_count": 1,
     "release_date": "2026-11-25T17:34:17Z",
     "release_prerelease": false,
@@ -142,7 +142,7 @@
      "wml_test_schedule"
     ]
    },
-   "last_confirmed": "2026-12-18",
+   "last_confirmed": "2026-12-19",
    "missing_since": null
   },
   "khanshoaib3/stardew-access": {
@@ -203,7 +203,7 @@
      "stardew-access"
     ]
    },
-   "last_confirmed": "2026-12-18",
+   "last_confirmed": "2026-12-19",
    "missing_since": null
   },
   "nuive/pokemon-access": {
@@ -254,13 +254,13 @@
      "win-controls.lua"
     ]
    },
-   "last_confirmed": "2026-12-18",
+   "last_confirmed": "2026-12-19",
    "missing_since": null
   },
   "oasis1701/msfs-blind-assist": {
    "facts": {
     "commit_branch": "main",
-    "commit_count": 7466,
+    "commit_count": 7469,
     "description": "Accessible windows application allowing totally blind aviation enthusiasts to hear and fly supported aircraft in MSFS2020 and MSFS2024",
     "docs": {
      "install": {
@@ -334,8 +334,8 @@
     ],
     "is_archived": false,
     "is_fork": false,
-    "last_commit": "2026-12-17T18:14:05Z",
-    "last_commit_message": "In-Sim Toolbar: read and operate MSFS 2024's Weather, Camera, Communication and Custom Toolbar panels",
+    "last_commit": "2026-12-18T19:36:15Z",
+    "last_commit_message": "Fenix 3.0.0.8462: display channel checked, option labels updated",
     "mentions": [
      "NVDA",
      "JAWS",
@@ -346,10 +346,10 @@
     "own_commits": null,
     "parent": null,
     "parent_last_commit": null,
-    "release_count": 64,
-    "release_date": "2026-12-14T15:48:03Z",
+    "release_count": 65,
+    "release_date": "2026-12-18T19:42:08Z",
     "release_prerelease": false,
-    "release_tag": "v10.1.2",
+    "release_tag": "v10.1.3",
     "top_level": [
      ".claude",
      ".editorconfig",
@@ -375,7 +375,7 @@
      "tools"
     ]
    },
-   "last_confirmed": "2026-12-18",
+   "last_confirmed": "2026-12-19",
    "missing_since": null
   }
  }
