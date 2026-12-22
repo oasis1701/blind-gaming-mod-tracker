@@ -1,6 +1,6 @@
 # Tracker report
 
-Run of 21 December 2026 at 12:57 UTC. 5 mods in the list.
+Run of 22 December 2026 at 12:41 UTC. 5 mods in the list.
 
 ## Repositories that moved
 
@@ -12,6 +12,7 @@ Run of 21 December 2026 at 12:57 UTC. 5 mods in the list.
 
 ## Suggestions
 
+- oasis1701/elite-dangerous-access. Fork of sheldon-im/elite-dangerous-access. Screen-reader (NVDA) and 3D spatial audio accessibility mod for Elite Dangerous (Windows x64). Created 21 December 2026.
 - hasajaza/yes-your-grace-access. Created 20 December 2026.
 - hasajaza/ITBAccess. Screen reader accessibility mod for Into the Breach (ITB Mod Loader, Lua + Windows speech companion). Created 4 December 2026.
 - hasajaza/RemnantsOfThePrecursorsAccess. Created 3 December 2026.
