@@ -1,6 +1,6 @@
 # Tracker report
 
-Run of 30 December 2026 at 12:49 UTC. 5 mods in the list.
+Run of 31 December 2026 at 13:05 UTC. 5 mods in the list.
 
 ## Repositories that moved
 
@@ -8,13 +8,14 @@ Run of 30 December 2026 at 12:49 UTC. 5 mods in the list.
 
 ## Forks
 
-- hasajaza/wesnoth, fork of wesnoth/wesnoth. Branch wesnoth-access. 738 commits of its own. 1 release. Newest own commit 4 December 2026. Parent's newest commit 29 December 2026.
+- hasajaza/wesnoth, fork of wesnoth/wesnoth. Branch wesnoth-access. 738 commits of its own. 1 release. Newest own commit 4 December 2026. Parent's newest commit 31 December 2026.
 
 ## Suggestions
 
+- oasis1701/claude-code-reader-vscode-nvda. NVDA add-on that keeps your place in the Claude Code panel in VS Code and reads or jumps to recent messages with one key. Created 31 December 2026.
 - oasis1701/elite-dangerous-access. Fork of sheldon-im/elite-dangerous-access. Screen-reader (NVDA) and 3D spatial audio accessibility mod for Elite Dangerous (Windows x64). Created 21 December 2026.
 - hasajaza/yes-your-grace-access. Created 20 December 2026.
-- hasajaza/ITBAccess. Screen reader accessibility mod for Into the Breach (ITB Mod Loader, Lua + Windows speech companion). Created 4 December 2026.
+- hasajaza/ITBAccess. Screen reader accessibility mod for Into the Breach: JAWS, NVDA or the Windows voice, keyboard only. Created 4 December 2026.
 - hasajaza/RemnantsOfThePrecursorsAccess. Created 3 December 2026.
 - hasajaza/WesnothAccess. Screen reader accessibility for The Battle for Wesnoth. Created 24 November 2026.
 - hasajaza/endless-sky. Fork of endless-sky/endless-sky. Space exploration, trading, and combat game. Created 23 November 2026.
